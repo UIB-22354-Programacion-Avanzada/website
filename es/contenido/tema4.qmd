@@ -105,7 +105,7 @@ mvn -q compile exec:java -Dexec.mainClass=es.uib.prgava.tema4.ConsolaSQL -Dexec.
 
 Aparece el indicador `sql>`, y cada sentencia que escribas, terminada en punto y coma, se ejecuta
 al pulsar Intro. Todas las salidas de consultas de este tema están copiadas de esa consola. Para
-salir, `exit`.
+salir, `exit`. Más información en @nte-consola-sql.
 :::
 
 ## 4.1. Fundamentos de bases de datos y modelado de datos
@@ -695,6 +695,95 @@ datos están elegidos para que cada consulta de la sección dé algo que comenta
 libros en el catálogo, un socio que nunca se ha llevado nada y dos libros sin ejemplares
 disponibles. Los identificadores los ha puesto el gestor en el orden de inserción, así que Borges es
 el autor 1 y Ana Ruiz la socia 1.
+
+El script se puede ejecutar tal cual en cualquier consola de H2, pero no hace falta: el proyecto
+`t4-ejemplos` lo trae ya en la carpeta `src/main/resources`, junto con los otros scripts del tema,
+y una clase de siete líneas crea la base de datos, la carga y abre una consola sobre ella.
+
+::: {#nte-consola-sql .callout-note title="Crear la base de datos y abrir una consola de H2"}
+```java
+// ConsolaSQL.java
+package es.uib.prgava.tema4;
+
+import java.sql.SQLException;
+
+import org.h2.tools.Shell;
+
+public final class ConsolaSQL {
+
+    private ConsolaSQL() { }
+
+    public static void main(String[] args) throws SQLException {
+        String script = args.length > 0 ? args[0] : "biblioteca";
+        String url = "jdbc:h2:mem:" + script + ";INIT=RUNSCRIPT FROM 'classpath:" + script + ".sql'";
+        Shell.main("-url", url);
+    }
+}
+```
+
+Se ejecuta con el botón ▶ del IDE o desde el terminal, en la carpeta del proyecto:
+
+```bash
+mvn -q compile exec:java -Dexec.mainClass=es.uib.prgava.tema4.ConsolaSQL                  # la biblioteca
+mvn -q compile exec:java -Dexec.mainClass=es.uib.prgava.tema4.ConsolaSQL -Dexec.args=red  # la red
+```
+
+Una primera sesión, para comprobar que la base de datos está creada y cargada:
+
+```text
+sql> SHOW TABLES;
+TABLE_NAME | TABLE_SCHEMA
+AUTORES    | PUBLIC
+LIBROS     | PUBLIC
+PRESTAMOS  | PUBLIC
+SOCIOS     | PUBLIC
+(4 rows, 11 ms)
+sql> SELECT COUNT(*) FROM prestamos WHERE fecha_devolucion IS NULL;
+COUNT(*)
+4
+(1 row, 2 ms)
+sql> exit
+```
+:::
+
+Todo el trabajo lo hace H2, y el programa solo decide tres cosas:
+
+1. **Qué script cargar.** Sin argumentos, `biblioteca`; con `-Dexec.args=red`, el de la red. El
+   nombre tiene que ser el de un script de `src/main/resources`, sin la extensión.
+
+2. **Dónde está la base de datos.** La URL de conexión, con el valor por omisión, queda así:
+
+   ```text
+   jdbc:h2:mem:biblioteca;INIT=RUNSCRIPT FROM 'classpath:biblioteca.sql'
+   ```
+
+   La primera parte, `jdbc:h2:mem:biblioteca`, pide una base de datos **en memoria** llamada
+   `biblioteca`: no se guarda en disco y desaparece al cerrar el programa. Lo que va detrás del
+   punto y coma es una opción de H2. Como una base en memoria siempre se abre vacía, `INIT` ejecuta
+   una sentencia al abrirla, y la sentencia es `RUNSCRIPT`, que ejecuta el script. El prefijo
+   `classpath:` hace que lo busque entre los recursos del proyecto, que Maven copia al compilar, y
+   no en una ruta de disco: por eso funciona igual en cualquier ordenador y en el Codespace.
+
+3. **Quién atiende al usuario.** `Shell` es la consola de texto que trae H2, y su `main` acepta las
+   mismas opciones que si se lanzara desde el terminal. Todo lo demás es de H2: el indicador
+   `sql>`, cada sentencia se ejecuta al llegar al punto y coma (así que se pueden escribir o pegar
+   en varias líneas) y la sesión termina con `exit`.
+
+Que la base esté en memoria tiene una consecuencia práctica: **cada vez que se abre la consola,
+empieza desde los datos del script**. Se puede borrar, modificar o romper lo que se quiera sin miedo:
+basta con salir y volver a entrar. Por la misma razón, nada de lo que se haga en una sesión se
+conserva para la siguiente. Con una base en disco, `jdbc:h2:./biblioteca`, ocurriría lo contrario,
+y el script solo se podría ejecutar una vez: la segunda fallaría al crear unas tablas que ya
+existen.
+
+::: {.callout-tip appearance="simple"}
+Todas las salidas de consultas de esta sección están copiadas de esta consola. Conviene tenerla
+abierta mientras se lee, y escribir cada consulta antes de mirar el resultado.
+:::
+
+La misma URL, con su `INIT=RUNSCRIPT`, es la que usarán los programas Java de 4.3 para conectarse
+(@nte-consultar), así que cuando lleguemos allí la base de datos será exactamente la que se ha
+explorado aquí.
 
 ### 4.2.3 Consultar una tabla: `SELECT`
 
@@ -1326,7 +1415,7 @@ lo construye o le pasa los parámetros el programa Java.
 
 ### 4.3.3 Conectar y consultar
 
-El primer programa lista los libros de la biblioteca. Empieza por la URL de conexión, que tiene una
+El primer programa lista los libros de la biblioteca. Empieza por la URL de conexión (que se presentó en @nte-consola-sql), que tiene una
 parte más que las de la tabla de @imp-jdbc:
 
 ```java
