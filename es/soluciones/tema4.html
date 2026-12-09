@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Soluciones — Tema 4: Bases de Datos: SQL, JDBC y NoSQL – Programación Avanzada (22354)</title>
+<title>Soluciones — Tema 4: Bases de Datos – Programación Avanzada (22354)</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -20,7 +20,62 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -74,7 +129,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../../styles.css">
-<meta property="og:title" content="Soluciones — Tema 4: Bases de Datos: SQL, JDBC y NoSQL – Programación Avanzada (22354)">
+<meta property="og:title" content="Soluciones — Tema 4: Bases de Datos – Programación Avanzada (22354)">
 <meta property="og:description" content="Material docente de la asignatura Programación Avanzada (22354), UIB-EPS.">
 <meta property="og:site_name" content="Programación Avanzada (22354)">
 </head>
@@ -461,8 +516,35 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#cómo-leer-estas-soluciones" id="toc-cómo-leer-estas-soluciones" class="nav-link active" data-scroll-target="#cómo-leer-estas-soluciones">Cómo leer estas soluciones</a></li>
+  <li><a href="#fundamentos-de-bases-de-datos-y-modelado-de-datos" id="toc-fundamentos-de-bases-de-datos-y-modelado-de-datos" class="nav-link" data-scroll-target="#fundamentos-de-bases-de-datos-y-modelado-de-datos">4.1. Fundamentos de bases de datos y modelado de datos</a>
+  <ul class="collapse">
+  <li><a href="#fichero-4.1.1-soporte.sql-del-enunciado-a-las-tablas" id="toc-fichero-4.1.1-soporte.sql-del-enunciado-a-las-tablas" class="nav-link" data-scroll-target="#fichero-4.1.1-soporte.sql-del-enunciado-a-las-tablas">4.1.1 Fichero <code>4.1.1-soporte.sql</code>: del enunciado a las tablas</a></li>
+  <li><a href="#ficheros-4.1.2-matriculas.sql-y-4.1.2-plano.sql-cada-dato-en-un-solo-sitio" id="toc-ficheros-4.1.2-matriculas.sql-y-4.1.2-plano.sql-cada-dato-en-un-solo-sitio" class="nav-link" data-scroll-target="#ficheros-4.1.2-matriculas.sql-y-4.1.2-plano.sql-cada-dato-en-un-solo-sitio">4.1.2 Ficheros <code>4.1.2-matriculas.sql</code> y <code>4.1.2-plano.sql</code>: cada dato en un solo sitio</a></li>
+  </ul></li>
+  <li><a href="#lenguaje-sql" id="toc-lenguaje-sql" class="nav-link" data-scroll-target="#lenguaje-sql">4.2. Lenguaje SQL</a>
+  <ul class="collapse">
+  <li><a href="#fichero-4.2.1-puertos.sql-restricciones" id="toc-fichero-4.2.1-puertos.sql-restricciones" class="nav-link" data-scroll-target="#fichero-4.2.1-puertos.sql-restricciones">4.2.1 Fichero <code>4.2.1-puertos.sql</code>: restricciones</a></li>
+  <li><a href="#ficheros-4.2.2a.sql-a-4.2.2d.sql-consultas-y-agregados" id="toc-ficheros-4.2.2a.sql-a-4.2.2d.sql-consultas-y-agregados" class="nav-link" data-scroll-target="#ficheros-4.2.2a.sql-a-4.2.2d.sql-consultas-y-agregados">4.2.2 Ficheros <code>4.2.2a.sql</code> a <code>4.2.2d.sql</code>: consultas y agregados</a></li>
+  <li><a href="#ficheros-4.2.3a.sql-a-4.2.3d.sql-combinar-tablas" id="toc-ficheros-4.2.3a.sql-a-4.2.3d.sql-combinar-tablas" class="nav-link" data-scroll-target="#ficheros-4.2.3a.sql-a-4.2.3d.sql-combinar-tablas">4.2.3 Ficheros <code>4.2.3a.sql</code> a <code>4.2.3d.sql</code>: combinar tablas</a></li>
+  <li><a href="#ficheros-4.2.4-devolver.sql-y-4.2.4-deshacer.sql-una-transacción" id="toc-ficheros-4.2.4-devolver.sql-y-4.2.4-deshacer.sql-una-transacción" class="nav-link" data-scroll-target="#ficheros-4.2.4-devolver.sql-y-4.2.4-deshacer.sql-una-transacción">4.2.4 Ficheros <code>4.2.4-devolver.sql</code> y <code>4.2.4-deshacer.sql</code>: una transacción</a></li>
+  </ul></li>
+  <li><a href="#interacción-con-bases-de-datos-relacionales-desde-java-jdbc" id="toc-interacción-con-bases-de-datos-relacionales-desde-java-jdbc" class="nav-link" data-scroll-target="#interacción-con-bases-de-datos-relacionales-desde-java-jdbc">4.3. Interacción con bases de datos relacionales desde Java (JDBC)</a>
+  <ul class="collapse">
+  <li><a href="#clase-consultasred-consultas-con-parámetros" id="toc-clase-consultasred-consultas-con-parámetros" class="nav-link" data-scroll-target="#clase-consultasred-consultas-con-parámetros">4.3.1 Clase <code>ConsultasRed</code>: consultas con parámetros</a></li>
+  <li><a href="#clase-repositoriosocios-un-repositorio" id="toc-clase-repositoriosocios-un-repositorio" class="nav-link" data-scroll-target="#clase-repositoriosocios-un-repositorio">4.3.2 Clase <code>RepositorioSocios</code>: un repositorio</a></li>
+  <li><a href="#clase-registromediciones-un-lote" id="toc-clase-registromediciones-un-lote" class="nav-link" data-scroll-target="#clase-registromediciones-un-lote">4.3.3 Clase <code>RegistroMediciones</code>: un lote</a></li>
+  <li><a href="#clase-devoluciones-una-transacción-desde-java" id="toc-clase-devoluciones-una-transacción-desde-java" class="nav-link" data-scroll-target="#clase-devoluciones-una-transacción-desde-java">4.3.4 Clase <code>Devoluciones</code>: una transacción desde Java</a></li>
+  </ul></li>
+  <li><a href="#qué-llevarte-de-este-tema" id="toc-qué-llevarte-de-este-tema" class="nav-link" data-scroll-target="#qué-llevarte-de-este-tema">Qué llevarte de este tema</a></li>
+  <li><a href="#referencias" id="toc-referencias" class="nav-link" data-scroll-target="#referencias">Referencias</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -470,7 +552,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../es/recursos/examenes-anteriores.html">Recursos</a></li><li class="breadcrumb-item"><a href="../../es/soluciones/tema4.html">Soluciones Ejercicios T4</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Soluciones — Tema 4: Bases de Datos: SQL, JDBC y NoSQL</h1>
+<h1 class="title">Soluciones — Tema 4: Bases de Datos</h1>
 </div>
 
 
@@ -487,9 +569,356 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p><em>Contenido pendiente.</em></p>
+<section id="cómo-leer-estas-soluciones" class="level2">
+<h2 class="anchored" data-anchor-id="cómo-leer-estas-soluciones">Cómo leer estas soluciones</h2>
+<p>Esta página recorre los 10 ejercicios del Tema 4 y explica, para cada uno, <strong>qué se pedía, cómo se resuelve y por qué esa solución y no otra</strong>. En este tema la última parte tiene una dificultad propia: una consulta SQL mal pensada casi nunca da un error, sino <strong>un resultado</strong>, y a menudo uno que parece razonable. Un <code>COUNT(*)</code> donde iba un <code>COUNT(l.id)</code> no falla: cuenta un libro que no existe. Por eso cada solución dice qué alternativas dan un resultado distinto y por qué, y no solo cuál da el bueno.</p>
+<p>El código completo, con sus pruebas en verde, está en el repositorio de soluciones de la organización. Aquí encontrarás los fragmentos que importan, no el proyecto entero.</p>
+<div class="callout callout-style-simple callout-tip no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Leer una solución antes de haberla intentado produce una sensación de comprensión que no se sostiene delante de un folio en blanco. Si aún no has resuelto un ejercicio, resuélvelo primero, aunque sea mal; después, lee. La diferencia entre las dos formas de usar esta página es enorme y no se nota hasta el examen.</p>
+</div>
+</div>
+</div>
+<p>Cada solución tiene la misma estructura: qué se pedía, el código, por qué así, la respuesta a la pregunta de <strong>«Para pensar»</strong> —que no está en el tema y hay que decidirla— y los <strong>errores frecuentes</strong>. Estos últimos no son inventados: son los que aparecen año tras año en este tipo de ejercicios, y las pruebas de la plantilla están hechas para detectarlos.</p>
+</section>
+<section id="fundamentos-de-bases-de-datos-y-modelado-de-datos" class="level2">
+<h2 class="anchored" data-anchor-id="fundamentos-de-bases-de-datos-y-modelado-de-datos">4.1. Fundamentos de bases de datos y modelado de datos</h2>
+<p>Los dos ejercicios de esta sección son de diseño, y se resuelven antes de escribir una línea: con el enunciado en una mano y las <a href="../../es/contenido/tema4.html#del-enunciado-a-las-tablas-el-modelo-entidad-relación">reglas de paso</a> en la otra. El SQL que sale después es casi mecánico. Lo que se evalúa es la pregunta que hay detrás de cada columna: <strong>¿de qué es un hecho este dato?</strong></p>
+<section id="fichero-4.1.1-soporte.sql-del-enunciado-a-las-tablas" class="level3">
+<h3 class="anchored" data-anchor-id="fichero-4.1.1-soporte.sql-del-enunciado-a-las-tablas">4.1.1 Fichero <code>4.1.1-soporte.sql</code>: del enunciado a las tablas</h3>
+<p><strong>Qué se pedía.</strong> Las tablas de un servicio de soporte, a partir de un enunciado con técnicos, equipos e incidencias, y una relación N:M entre técnicos e incidencias que tiene un dato propio, las horas dedicadas.</p>
+<p><strong>La solución.</strong> Las dos tablas que concentran las decisiones:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1"></a><span class="co">-- Relación 1:N entre equipos e incidencias: la clave ajena va en el lado N.</span></span>
+<span id="cb1-2"><a href="#cb1-2"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> incidencias (</span>
+<span id="cb1-3"><a href="#cb1-3"></a>    <span class="kw">id</span>           <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-4"><a href="#cb1-4"></a>    equipo_id    <span class="dt">INTEGER</span>      <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> equipos (<span class="kw">id</span>),</span>
+<span id="cb1-5"><a href="#cb1-5"></a>    apertura     <span class="dt">DATE</span>         <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-6"><a href="#cb1-6"></a>    descripcion  <span class="dt">VARCHAR</span>(<span class="dv">500</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb1-7"><a href="#cb1-7"></a>    cierre       <span class="dt">DATE</span>,                      <span class="co">-- NULL mientras la incidencia está abierta</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a>    <span class="kw">CHECK</span> (cierre <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> cierre <span class="op">&gt;=</span> apertura)</span>
+<span id="cb1-9"><a href="#cb1-9"></a>);</span>
+<span id="cb1-10"><a href="#cb1-10"></a></span>
+<span id="cb1-11"><a href="#cb1-11"></a><span class="co">-- Relación N:M entre técnicos e incidencias: una tabla intermedia, con las horas.</span></span>
+<span id="cb1-12"><a href="#cb1-12"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> asignaciones (</span>
+<span id="cb1-13"><a href="#cb1-13"></a>    <span class="kw">id</span>             <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb1-14"><a href="#cb1-14"></a>    tecnico_id     <span class="dt">INTEGER</span>       <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> tecnicos (<span class="kw">id</span>),</span>
+<span id="cb1-15"><a href="#cb1-15"></a>    incidencia_id  <span class="dt">INTEGER</span>       <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> incidencias (<span class="kw">id</span>),</span>
+<span id="cb1-16"><a href="#cb1-16"></a>    horas          <span class="dt">DECIMAL</span>(<span class="dv">5</span>, <span class="dv">1</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (horas <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb1-17"><a href="#cb1-17"></a>);</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Las otras dos, <code>tecnicos</code> y <code>equipos</code>, son las entidades sin claves ajenas, con sus datos como columnas y el <code>UNIQUE</code> en el nombre del equipo.</p>
+<p><strong>Por qué así.</strong> Las tres reglas de paso se aplican sin excepción. Cada entidad es una tabla. La relación entre equipos e incidencias es 1:N —un equipo tiene muchas incidencias, cada incidencia afecta a un equipo—, así que la clave ajena <code>equipo_id</code> va en <code>incidencias</code>, el lado N. Y la relación entre técnicos e incidencias es N:M, que es lo que dice «en una incidencia pueden trabajar varios técnicos, y un técnico trabaja en muchas»: lleva su tabla intermedia, <code>asignaciones</code>, con una clave ajena hacia cada lado.</p>
+<p>La decisión que se evalúa es dónde van las horas. No son un dato del técnico, que trabaja en muchas incidencias, ni de la incidencia, en la que trabajan varios técnicos: son un dato de <strong>la pareja</strong>. Por eso van en la tabla intermedia, y por eso la tabla intermedia es una entidad de pleno derecho y no solo dos números. Es exactamente lo que pasa con el préstamo de la biblioteca, que es la relación entre socios y libros con sus propias fechas.</p>
+<p>El orden de creación no es opcional: <code>incidencias</code> apunta a <code>equipos</code>, y <code>asignaciones</code> apunta a <code>tecnicos</code> y a <code>incidencias</code>, así que esas tres se crean antes. Y la extensión es texto, no número: no se suma ni se ordena, y una extensión que empiece por cero lo perdería.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Con un solo técnico por incidencia, la relación pasaría a ser 1:N, y por la segunda regla de paso sería una clave ajena <code>tecnico_id</code> en <code>incidencias</code>. La tabla <code>asignaciones</code> sobraría, y las horas pasarían a ser un dato de la incidencia, porque ya solo hay un técnico que las dedique. El cambio de diseño lo decide una sola palabra del enunciado, «varios», y por eso conviene leerlo buscando las cardinalidades antes de dibujar nada.</p>
+<p><strong>Errores frecuentes.</strong> Poner <code>tecnico_id</code> en <code>incidencias</code>, que limita cada incidencia a un técnico sin que el enunciado lo diga. Poner las horas en <code>tecnicos</code>, que da un único total de horas por técnico y pierde a qué incidencia corresponden. Guardar los técnicos de una incidencia en una columna de texto, <code>'Lluís, Marta'</code>, que es el <a href="../../es/contenido/tema4.html#cau-lista-en-columna">error de guardar una lista en una columna</a>. Y crear las tablas en un orden en el que una clave ajena apunta a una tabla que todavía no existe.</p>
+</section>
+<section id="ficheros-4.1.2-matriculas.sql-y-4.1.2-plano.sql-cada-dato-en-un-solo-sitio" class="level3">
+<h3 class="anchored" data-anchor-id="ficheros-4.1.2-matriculas.sql-y-4.1.2-plano.sql-cada-dato-en-un-solo-sitio">4.1.2 Ficheros <code>4.1.2-matriculas.sql</code> y <code>4.1.2-plano.sql</code>: cada dato en un solo sitio</h3>
+<p><strong>Qué se pedía.</strong> Normalizar una tabla de matrículas con todo junto, guardar en las tablas nuevas los mismos datos, y escribir una consulta que reconstruya la tabla de partida.</p>
+<p><strong>La solución.</strong> Las tres tablas, cada una con sus hechos:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> alumnos (</span>
+<span id="cb2-2"><a href="#cb2-2"></a>    <span class="kw">id</span>      <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-3"><a href="#cb2-3"></a>    nombre  <span class="dt">VARCHAR</span>(<span class="dv">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-4"><a href="#cb2-4"></a>    email   <span class="dt">VARCHAR</span>(<span class="dv">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span></span>
+<span id="cb2-5"><a href="#cb2-5"></a>);</span>
+<span id="cb2-6"><a href="#cb2-6"></a></span>
+<span id="cb2-7"><a href="#cb2-7"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> asignaturas (</span>
+<span id="cb2-8"><a href="#cb2-8"></a>    <span class="kw">id</span>        <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-9"><a href="#cb2-9"></a>    codigo    <span class="dt">VARCHAR</span>(<span class="dv">10</span>)  <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">UNIQUE</span>,</span>
+<span id="cb2-10"><a href="#cb2-10"></a>    nombre    <span class="dt">VARCHAR</span>(<span class="dv">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span>,</span>
+<span id="cb2-11"><a href="#cb2-11"></a>    profesor  <span class="dt">VARCHAR</span>(<span class="dv">100</span>) <span class="kw">NOT</span> <span class="kw">NULL</span></span>
+<span id="cb2-12"><a href="#cb2-12"></a>);</span>
+<span id="cb2-13"><a href="#cb2-13"></a></span>
+<span id="cb2-14"><a href="#cb2-14"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> matriculas (</span>
+<span id="cb2-15"><a href="#cb2-15"></a>    <span class="kw">id</span>             <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb2-16"><a href="#cb2-16"></a>    alumno_id      <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> alumnos (<span class="kw">id</span>),</span>
+<span id="cb2-17"><a href="#cb2-17"></a>    asignatura_id  <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> asignaturas (<span class="kw">id</span>),</span>
+<span id="cb2-18"><a href="#cb2-18"></a>    nota           <span class="dt">DECIMAL</span>(<span class="dv">3</span>, <span class="dv">1</span>) <span class="kw">CHECK</span> (nota <span class="kw">BETWEEN</span> <span class="dv">0</span> <span class="kw">AND</span> <span class="dv">10</span>)</span>
+<span id="cb2-19"><a href="#cb2-19"></a>);</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Los datos, una sola vez cada uno: tres alumnos, dos asignaturas y cuatro matrículas que solo guardan quién, qué y la nota:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> matriculas (alumno_id, asignatura_id, nota) <span class="kw">VALUES</span></span>
+<span id="cb3-2"><a href="#cb3-2"></a>    (<span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">8.5</span>),</span>
+<span id="cb3-3"><a href="#cb3-3"></a>    (<span class="dv">1</span>, <span class="dv">2</span>, <span class="fl">6.0</span>),</span>
+<span id="cb3-4"><a href="#cb3-4"></a>    (<span class="dv">2</span>, <span class="dv">1</span>, <span class="fl">5.5</span>),</span>
+<span id="cb3-5"><a href="#cb3-5"></a>    (<span class="dv">3</span>, <span class="dv">2</span>, <span class="fl">7.0</span>);</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Y la vuelta atrás, que sigue las dos claves ajenas:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1"></a><span class="kw">SELECT</span> a.nombre <span class="kw">AS</span> alumno, a.email, s.nombre <span class="kw">AS</span> asignatura, s.codigo, s.profesor, m.nota</span>
+<span id="cb4-2"><a href="#cb4-2"></a><span class="kw">FROM</span> matriculas m</span>
+<span id="cb4-3"><a href="#cb4-3"></a><span class="kw">JOIN</span> alumnos a <span class="kw">ON</span> a.<span class="kw">id</span> <span class="op">=</span> m.alumno_id</span>
+<span id="cb4-4"><a href="#cb4-4"></a><span class="kw">JOIN</span> asignaturas s <span class="kw">ON</span> s.<span class="kw">id</span> <span class="op">=</span> m.asignatura_id</span>
+<span id="cb4-5"><a href="#cb4-5"></a><span class="kw">ORDER</span> <span class="kw">BY</span> a.nombre, s.codigo;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> La pregunta para cada columna es de qué es un hecho, que es la forma práctica de la <a href="../../es/contenido/tema4.html#tip-normalizar">tercera forma normal</a>. El correo es un hecho del alumno: Ana tiene el mismo correo en todas sus matrículas. El profesor es un hecho de la asignatura: la da quien la da, sea cual sea el alumno. Y la nota es un hecho de la matrícula: no es de Ana ni de Programación Avanzada, sino de Ana en Programación Avanzada. Cada uno va en la tabla de la cosa a la que pertenece, y la matrícula, que es la relación N:M entre alumnos y asignaturas, queda con los dos números que la enlazan y su nota.</p>
+<p>Las pruebas comprueban que las tres anomalías de 4.1.4 han desaparecido. Cambiar el correo de Ana es cambiar <strong>una</strong> fila, y las dos matrículas lo ven. Borrar la única matrícula de Joan no hace olvidar que Redes de Ordenadores existe ni quién la da. Y un alumno nuevo se puede dar de alta antes de matricularse. La consulta del final es la otra mitad de la comprobación: si devuelve la tabla de partida tal cual, normalizar no ha perdido ningún dato.</p>
+<p>El código de la asignatura es texto, por la misma razón que la extensión del ejercicio anterior: es un código, no una cantidad.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Guardar el nombre de la asignatura también en <code>matriculas</code> sería una desnormalización consciente, la misma que hace el tema con la <a href="../../es/contenido/tema4.html#cada-dato-en-un-solo-sitio">columna <code>disponibles</code></a>: un dato derivado que se guarda porque se lee mucho más de lo que se cambia. A cambio, el nombre estaría escrito una vez por matrícula, y renombrar una asignatura obligaría a cambiarlo en todas, en la misma transacción, o la base de datos acabaría diciendo dos cosas a la vez. Solo merece la pena si una medición muestra que el <code>JOIN</code> es un problema de verdad, y con unos miles de matrículas no lo es: el gestor sigue la clave ajena por un índice. Sin esa medición, cada dato en un solo sitio.</p>
+<p><strong>Errores frecuentes.</strong> Dejar el correo en <code>matriculas</code> «para no tener que hacer el <code>JOIN</code>», que es mantener la anomalía de actualización con otro nombre. Poner el profesor en <code>matriculas</code>, como si cada alumno tuviera el suyo. Insertar Ana dos veces en <code>alumnos</code>, una por matrícula, que deja dos alumnas con el mismo correo y rompe el <code>UNIQUE</code>. Y, en la consulta, ordenar por el <code>id</code> de la matrícula en lugar de por alumno y código, que da las filas en otro orden.</p>
+</section>
+</section>
+<section id="lenguaje-sql" class="level2">
+<h2 class="anchored" data-anchor-id="lenguaje-sql">4.2. Lenguaje SQL</h2>
+<p>En esta sección la dificultad no es escribir SQL que funcione, sino escribir SQL que diga <strong>exactamente</strong> lo que se quiere. Cada ejercicio tiene una trampa, y las cuatro son las mismas del tema: los extremos del <code>BETWEEN</code>, el orden en que se evalúa una consulta, el <code>NULL</code> y el modo autocommit.</p>
+<section id="fichero-4.2.1-puertos.sql-restricciones" class="level3">
+<h3 class="anchored" data-anchor-id="fichero-4.2.1-puertos.sql-restricciones">4.2.1 Fichero <code>4.2.1-puertos.sql</code>: restricciones</h3>
+<p><strong>Qué se pedía.</strong> La tabla de puertos de los switches, con una restricción por cada regla del enunciado, y sus tres primeras filas.</p>
+<p><strong>La solución.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1"></a><span class="kw">CREATE</span> <span class="kw">TABLE</span> puertos (</span>
+<span id="cb5-2"><a href="#cb5-2"></a>    <span class="kw">id</span>              <span class="dt">INTEGER</span> <span class="kw">GENERATED</span> ALWAYS <span class="kw">AS</span> IDENTITY <span class="kw">PRIMARY</span> <span class="kw">KEY</span>,</span>
+<span id="cb5-3"><a href="#cb5-3"></a>    equipo_id       <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">REFERENCES</span> equipos (<span class="kw">id</span>),</span>
+<span id="cb5-4"><a href="#cb5-4"></a>    numero          <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (numero <span class="kw">BETWEEN</span> <span class="dv">1</span> <span class="kw">AND</span> <span class="dv">48</span>),</span>
+<span id="cb5-5"><a href="#cb5-5"></a>    velocidad_mbps  <span class="dt">INTEGER</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">CHECK</span> (velocidad_mbps <span class="kw">IN</span> (<span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>)),</span>
+<span id="cb5-6"><a href="#cb5-6"></a>    descripcion     <span class="dt">VARCHAR</span>(<span class="dv">100</span>),</span>
+<span id="cb5-7"><a href="#cb5-7"></a>    <span class="kw">UNIQUE</span> (equipo_id, numero)</span>
+<span id="cb5-8"><a href="#cb5-8"></a>);</span>
+<span id="cb5-9"><a href="#cb5-9"></a></span>
+<span id="cb5-10"><a href="#cb5-10"></a><span class="kw">INSERT</span> <span class="kw">INTO</span> puertos (equipo_id, numero, velocidad_mbps, descripcion) <span class="kw">VALUES</span></span>
+<span id="cb5-11"><a href="#cb5-11"></a>    (<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1000</span>, <span class="st">'enlace con router-central'</span>),</span>
+<span id="cb5-12"><a href="#cb5-12"></a>    (<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">100</span>, <span class="kw">NULL</span>),</span>
+<span id="cb5-13"><a href="#cb5-13"></a>    (<span class="dv">2</span>, <span class="dv">24</span>, <span class="dv">1000</span>, <span class="st">'ap-biblioteca'</span>);</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> Cada regla del enunciado es una restricción, y cada <a href="../../es/contenido/tema4.html#definir-las-tablas-create-table">restricción</a> tiene su sitio. Las de una sola columna, <code>NOT NULL</code>, <code>CHECK</code> y <code>REFERENCES</code>, se escriben junto a ella. La lista de velocidades válidas es un <code>CHECK</code> con <code>IN</code>, que se lee mejor que cuatro igualdades unidas con <code>OR</code>. La descripción es opcional, y por eso es la única sin <code>NOT NULL</code>; el <code>VARCHAR(100)</code> ya impide que pase de cien caracteres.</p>
+<p>La única restricción nueva es la de dos columnas. Un <code>UNIQUE</code> sobre <code>numero</code> diría que no hay dos puertos con el mismo número <strong>en toda la red</strong>, y el router no podría tener su puerto 1 porque ya lo tiene el switch. Lo que no se puede repetir es la <strong>pareja</strong> de equipo y número, y una restricción sobre varias columnas se escribe aparte, al final, como el <code>CHECK</code> de varias columnas de la tabla de libros.</p>
+<p>Y un detalle en los datos: la descripción que falta se escribe <code>NULL</code>, no <code>''</code>. Un texto vacío es un dato, «la descripción es nada»; <code>NULL</code> es la ausencia de dato, «no hay descripción».</p>
+<p><strong>La pregunta de «Para pensar».</strong> La restricción no se quita aunque Java compruebe lo mismo. La comprobación del programa sirve para dar un mensaje claro antes de intentar el <code>INSERT</code>, pero la de la tabla vale para <strong>todos</strong> los programas que escriban en ella, también los que se escriban dentro de diez años y la consola de un administrador con prisa.</p>
+<p>El switch de 52 puertos señala otra cosa: «de 1 a 48» no es una regla de los puertos, sino del modelo de switch. Con un <code>CHECK</code> fijo, el día que llega uno de 52 hay que cambiar la tabla. El diseño correcto guarda en <code>equipos</code> cuántos puertos tiene cada uno, y comprueba que el número no lo pase. Pero esa comprobación ya mira otra tabla, y un <code>CHECK</code> no puede hacerlo: tendría que hacerla el programa, dentro de una transacción. En <code>puertos</code> se quedaría el <code>CHECK</code> que no cambia: que el número sea al menos 1.</p>
+<p><strong>Errores frecuentes.</strong> El <code>UNIQUE</code> sobre <code>numero</code> solo. Escribir <code>UNIQUE</code> dos veces, una junto a <code>equipo_id</code> y otra junto a <code>numero</code>, que son dos restricciones independientes y prohíben aún más. Olvidar el <code>NOT NULL</code> de la velocidad, que deja pasar un puerto sin velocidad porque un <code>CHECK</code> con <code>NULL</code> no es falso, sino desconocido, y el gestor solo rechaza lo falso. Y escribir la descripción que falta como <code>''</code>.</p>
+</section>
+<section id="ficheros-4.2.2a.sql-a-4.2.2d.sql-consultas-y-agregados" class="level3">
+<h3 class="anchored" data-anchor-id="ficheros-4.2.2a.sql-a-4.2.2d.sql-consultas-y-agregados">4.2.2 Ficheros <code>4.2.2a.sql</code> a <code>4.2.2d.sql</code>: consultas y agregados</h3>
+<p><strong>Qué se pedía.</strong> Cuatro consultas de una sola tabla: un filtro con dos condiciones, una suma sobre una resta, un filtro sobre grupos y un recuento de <code>NULL</code>.</p>
+<p><strong>La solución.</strong> Las cuatro, una detrás de otra:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1"></a><span class="co">-- a) Dos condiciones sobre las filas, unidas con AND.</span></span>
+<span id="cb6-2"><a href="#cb6-2"></a><span class="kw">SELECT</span> titulo, anio <span class="kw">FROM</span> libros</span>
+<span id="cb6-3"><a href="#cb6-3"></a><span class="kw">WHERE</span> anio <span class="kw">BETWEEN</span> <span class="dv">1940</span> <span class="kw">AND</span> <span class="dv">1999</span> <span class="kw">AND</span> disponibles <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb6-4"><a href="#cb6-4"></a><span class="kw">ORDER</span> <span class="kw">BY</span> anio;</span>
+<span id="cb6-5"><a href="#cb6-5"></a></span>
+<span id="cb6-6"><a href="#cb6-6"></a><span class="co">-- b) Dentro de SUM, una cuenta fila a fila.</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a><span class="kw">SELECT</span> <span class="fu">SUM</span>(ejemplares <span class="op">-</span> disponibles) <span class="kw">AS</span> prestados <span class="kw">FROM</span> libros;</span>
+<span id="cb6-8"><a href="#cb6-8"></a></span>
+<span id="cb6-9"><a href="#cb6-9"></a><span class="co">-- c) La condición es sobre MAX: después de agrupar.</span></span>
+<span id="cb6-10"><a href="#cb6-10"></a><span class="kw">SELECT</span> equipo_id, <span class="fu">MAX</span>(latencia_ms) <span class="kw">AS</span> maxima</span>
+<span id="cb6-11"><a href="#cb6-11"></a><span class="kw">FROM</span> mediciones</span>
+<span id="cb6-12"><a href="#cb6-12"></a><span class="kw">GROUP</span> <span class="kw">BY</span> equipo_id</span>
+<span id="cb6-13"><a href="#cb6-13"></a><span class="kw">HAVING</span> <span class="fu">MAX</span>(latencia_ms) <span class="op">&gt;</span> <span class="dv">20</span></span>
+<span id="cb6-14"><a href="#cb6-14"></a><span class="kw">ORDER</span> <span class="kw">BY</span> equipo_id;</span>
+<span id="cb6-15"><a href="#cb6-15"></a></span>
+<span id="cb6-16"><a href="#cb6-16"></a><span class="co">-- d) COUNT(*) cuenta filas; COUNT(latencia_ms), latencias que no son NULL.</span></span>
+<span id="cb6-17"><a href="#cb6-17"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> medidas, <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="op">-</span> <span class="fu">COUNT</span>(latencia_ms) <span class="kw">AS</span> perdidas <span class="kw">FROM</span> mediciones;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> Cada consulta ejercita una pieza. En la a), <code>BETWEEN</code> incluye los dos extremos, y las pruebas lo comprueban moviendo dos libros a 1940 y a 1999. En la b), la resta se calcula para cada fila antes de sumar, y así el total sale de los datos que hay en ese momento: las pruebas cambian los ejemplares de un libro y esperan otro resultado.</p>
+<p>La c) es la que más se equivoca. La condición «la latencia máxima pasa de 20» es sobre el resultado de <code>MAX</code>, que solo existe <strong>después</strong> de agrupar, y por eso va en el <code>HAVING</code>. En el <code>WHERE</code> daría un error, porque el <code>WHERE</code> se evalúa antes que el <code>GROUP BY</code>, como explica el <a href="../../es/contenido/tema4.html#tip-orden-logico">orden de evaluación de una consulta</a>. Un <code>WHERE latencia_ms &gt; 20</code>, que sí funciona, da aquí las mismas filas, pero por casualidad: filtra mediciones, no equipos. En cuanto la consulta pida algo más que el máximo, por ejemplo cuántas mediciones tiene cada equipo, contará solo las de más de 20.</p>
+<p>En la d), sin <code>GROUP BY</code>, toda la tabla es un solo grupo y sale una sola fila. La diferencia entre las dos formas de <code>COUNT</code> son las mediciones sin respuesta.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Con las perdidas guardadas como 0, la d) diría que no se ha perdido ninguna, porque un 0 no es <code>NULL</code> y <code>COUNT(latencia_ms)</code> lo cuenta. Y las medias mentirían: la del punto de acceso pasaría de 28 ms, la media de 25 y 31, a 14 ms, la de 25, 0, 31 y 0. El equipo que peor funciona parecería el más rápido. Un <code>NULL</code> significa «no hay dato», y las funciones de agregado lo tratan así; un 0 es un dato, y el más favorable posible para una latencia. No dejar celdas vacías no es un objetivo: guardar lo que se sabe, y nada más, sí lo es.</p>
+<p><strong>Errores frecuentes.</strong> Escribir el intervalo de la a) con <code>&gt;</code> y <code>&lt;</code>, que deja fuera los extremos. Calcular la b) contando los préstamos sin devolver, que da 4 con estos datos pero responde a otra pregunta y se descuadra en cuanto lo hacen los datos. Escribir en la c) <code>WHERE MAX(latencia_ms) &gt; 20</code>, que no compila. Y escribir en la d) <code>COUNT(latencia_ms IS NULL)</code>, que cuenta todas las filas: la expresión vale verdadero o falso, nunca <code>NULL</code>.</p>
+</section>
+<section id="ficheros-4.2.3a.sql-a-4.2.3d.sql-combinar-tablas" class="level3">
+<h3 class="anchored" data-anchor-id="ficheros-4.2.3a.sql-a-4.2.3d.sql-combinar-tablas">4.2.3 Ficheros <code>4.2.3a.sql</code> a <code>4.2.3d.sql</code>: combinar tablas</h3>
+<p><strong>Qué se pedía.</strong> Cuatro consultas que juntan tablas: un <code>JOIN</code> de tres tablas, dos <code>LEFT JOIN</code> que cuentan y uno que busca lo que no tiene pareja.</p>
+<p><strong>La solución.</strong> La a) es el ejemplo de los préstamos sin devolver del tema, con la condición al revés. Las otras tres llevan <code>LEFT JOIN</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1"></a><span class="co">-- b) Todos los autores, con cuántos libros tiene cada uno.</span></span>
+<span id="cb7-2"><a href="#cb7-2"></a><span class="kw">SELECT</span> a.nombre, <span class="fu">COUNT</span>(l.<span class="kw">id</span>) <span class="kw">AS</span> libros</span>
+<span id="cb7-3"><a href="#cb7-3"></a><span class="kw">FROM</span> autores a</span>
+<span id="cb7-4"><a href="#cb7-4"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> libros l <span class="kw">ON</span> l.autor_id <span class="op">=</span> a.<span class="kw">id</span></span>
+<span id="cb7-5"><a href="#cb7-5"></a><span class="kw">GROUP</span> <span class="kw">BY</span> a.<span class="kw">id</span>, a.nombre</span>
+<span id="cb7-6"><a href="#cb7-6"></a><span class="kw">ORDER</span> <span class="kw">BY</span> libros <span class="kw">DESC</span>, a.nombre;</span>
+<span id="cb7-7"><a href="#cb7-7"></a></span>
+<span id="cb7-8"><a href="#cb7-8"></a><span class="co">-- c) Los socios sin ningún préstamo.</span></span>
+<span id="cb7-9"><a href="#cb7-9"></a><span class="kw">SELECT</span> s.nombre</span>
+<span id="cb7-10"><a href="#cb7-10"></a><span class="kw">FROM</span> socios s</span>
+<span id="cb7-11"><a href="#cb7-11"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> prestamos p <span class="kw">ON</span> p.socio_id <span class="op">=</span> s.<span class="kw">id</span></span>
+<span id="cb7-12"><a href="#cb7-12"></a><span class="kw">WHERE</span> p.<span class="kw">id</span> <span class="kw">IS</span> <span class="kw">NULL</span></span>
+<span id="cb7-13"><a href="#cb7-13"></a><span class="kw">ORDER</span> <span class="kw">BY</span> s.nombre;</span>
+<span id="cb7-14"><a href="#cb7-14"></a></span>
+<span id="cb7-15"><a href="#cb7-15"></a><span class="co">-- d) Todos los equipos, con sus mediciones perdidas.</span></span>
+<span id="cb7-16"><a href="#cb7-16"></a><span class="kw">SELECT</span> e.nombre, <span class="fu">COUNT</span>(m.<span class="kw">id</span>) <span class="op">-</span> <span class="fu">COUNT</span>(m.latencia_ms) <span class="kw">AS</span> perdidas</span>
+<span id="cb7-17"><a href="#cb7-17"></a><span class="kw">FROM</span> equipos e</span>
+<span id="cb7-18"><a href="#cb7-18"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> mediciones m <span class="kw">ON</span> m.equipo_id <span class="op">=</span> e.<span class="kw">id</span></span>
+<span id="cb7-19"><a href="#cb7-19"></a><span class="kw">GROUP</span> <span class="kw">BY</span> e.<span class="kw">id</span>, e.nombre</span>
+<span id="cb7-20"><a href="#cb7-20"></a><span class="kw">ORDER</span> <span class="kw">BY</span> perdidas <span class="kw">DESC</span>, e.nombre;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> El <a href="../../es/contenido/tema4.html#combinar-tablas-join"><code>JOIN</code></a> normal solo devuelve las parejas que encajan, y un autor sin libros, un socio sin préstamos o un equipo sin mediciones <strong>desaparecen</strong>. Las tres consultas que dicen «todos» necesitan un <code>LEFT JOIN</code>, que conserva todas las filas de la izquierda y rellena con <code>NULL</code> lo que no encuentra.</p>
+<p>Ese relleno tiene consecuencias al contar. Para Almudena Grandes, el <code>LEFT JOIN</code> produce una fila con todas las columnas del libro a <code>NULL</code>. Un <code>COUNT(*)</code> la contaría y diría que tiene <strong>un</strong> libro; <code>COUNT(l.id)</code> solo cuenta los libros que existen. Lo mismo pasa en la d): con <code>COUNT(*)</code>, el switch tendría una medición, la fila de relleno, y además perdida. Y se agrupa por <code>a.id</code> además de por el nombre: con dos autoras llamadas Rosa Montero, agrupar solo por el nombre las juntaría en una con dos libros. Las pruebas añaden esa segunda autora para comprobarlo.</p>
+<p>En la c), lo que no tiene pareja es justo lo que se busca: los socios que, tras el <code>LEFT JOIN</code>, se quedan con el préstamo a <code>NULL</code>. Se pregunta por <code>p.id</code>, que nunca es <code>NULL</code> en un préstamo que existe.</p>
+<p><strong>La pregunta de «Para pensar».</strong> La versión con subconsulta, <code>WHERE id NOT IN (SELECT socio_id FROM prestamos)</code>, devuelve a Joan Pons con los datos del tema. Pero si la lista tuviera un <code>NULL</code>, no devolvería <strong>nadie</strong>. La condición <code>4 NOT IN (1, 2, NULL)</code> equivale a <code>4 &lt;&gt; 1 AND 4 &lt;&gt; 2 AND 4 &lt;&gt; NULL</code>, y cualquier comparación con <code>NULL</code> no es ni verdadera ni falsa, sino desconocida: el <code>AND</code> entero queda desconocido, y el <code>WHERE</code> descarta la fila. Es la misma razón por la que <a href="../../es/contenido/tema4.html#cau-comparar-null"><code>= NULL</code> no encuentra nada</a>. Aquí no puede pasar, porque <code>socio_id</code> es <code>NOT NULL</code>, pero basta con que una columna lo admita para que una consulta con <code>NOT IN</code> deje de funcionar sin avisar. El <code>LEFT JOIN</code> con <code>IS NULL</code> no tiene ese problema.</p>
+<div id="cau-sol-count-asterisco" class="callout callout-style-default callout-caution no-icon callout-titled" title="Contar con asterisco después de un `LEFT JOIN`">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Error Frecuente&nbsp;1: Contar con asterisco después de un <code>LEFT JOIN</code>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Es el error de esta sección, y el más difícil de ver, porque la consulta funciona y casi todas las filas salen bien. Solo se equivocan las filas que no tenían pareja, que son justo las que el <code>LEFT JOIN</code> estaba para mostrar: Almudena Grandes con un libro, el switch con una medición.</p>
+<p>La regla: después de un <code>LEFT JOIN</code>, se cuenta <strong>una columna de la tabla de la derecha que no admita <code>NULL</code></strong>, normalmente su <code>id</code>. Así, la fila de relleno cuenta cero.</p>
+</div>
+</div>
+<p><strong>Errores frecuentes.</strong> Usar <code>COUNT(*)</code> en la b) o en la d). Un <code>JOIN</code> normal en la b), que hace desaparecer a Almudena Grandes, o en la d), que hace desaparecer al switch. Agrupar solo por el nombre. Preguntar en la c) por <code>WHERE p.socio_id = NULL</code>, que no encuentra nada. Y escribir en la c) el <code>LEFT JOIN</code> al revés, <code>FROM prestamos p LEFT JOIN socios s</code>, que conserva todos los préstamos, no todos los socios.</p>
+</section>
+<section id="ficheros-4.2.4-devolver.sql-y-4.2.4-deshacer.sql-una-transacción" class="level3">
+<h3 class="anchored" data-anchor-id="ficheros-4.2.4-devolver.sql-y-4.2.4-deshacer.sql-una-transacción">4.2.4 Ficheros <code>4.2.4-devolver.sql</code> y <code>4.2.4-deshacer.sql</code>: una transacción</h3>
+<p><strong>Qué se pedía.</strong> Una devolución en una transacción que se confirma, y un intento de devolución que falla a la mitad y tiene que dejarlo todo como estaba.</p>
+<p><strong>La solución.</strong> Las dos tienen la misma forma, y cambia el final:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1"></a><span class="co">-- 4.2.4-devolver.sql: Marta Vidal devuelve Eva Luna (préstamo 5, libro 4).</span></span>
+<span id="cb8-2"><a href="#cb8-2"></a><span class="kw">SET</span> AUTOCOMMIT <span class="kw">OFF</span>;</span>
+<span id="cb8-3"><a href="#cb8-3"></a><span class="kw">UPDATE</span> prestamos <span class="kw">SET</span> fecha_devolucion <span class="op">=</span> <span class="dt">DATE</span> <span class="st">'2026-11-25'</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="dv">5</span>;</span>
+<span id="cb8-4"><a href="#cb8-4"></a><span class="kw">UPDATE</span> libros <span class="kw">SET</span> disponibles <span class="op">=</span> disponibles <span class="op">+</span> <span class="dv">1</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="dv">4</span>;</span>
+<span id="cb8-5"><a href="#cb8-5"></a><span class="kw">COMMIT</span>;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1"></a><span class="co">-- 4.2.4-deshacer.sql: otra vez la devolución de Paula (préstamo 4, libro 3).</span></span>
+<span id="cb9-2"><a href="#cb9-2"></a><span class="kw">SET</span> AUTOCOMMIT <span class="kw">OFF</span>;</span>
+<span id="cb9-3"><a href="#cb9-3"></a><span class="kw">UPDATE</span> prestamos <span class="kw">SET</span> fecha_devolucion <span class="op">=</span> <span class="dt">DATE</span> <span class="st">'2026-11-25'</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="dv">4</span>;   <span class="co">-- funciona</span></span>
+<span id="cb9-4"><a href="#cb9-4"></a><span class="kw">UPDATE</span> libros <span class="kw">SET</span> disponibles <span class="op">=</span> disponibles <span class="op">+</span> <span class="dv">1</span> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="dv">3</span>;             <span class="co">-- falla: CHECK</span></span>
+<span id="cb9-5"><a href="#cb9-5"></a><span class="kw">ROLLBACK</span>;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> Por defecto, la consola trabaja en modo autocommit: cada sentencia es una <a href="../../es/contenido/tema4.html#imp-transaccion">transacción</a> por sí sola y se confirma al terminar. Para que dos sentencias vayan juntas hay que desactivarlo, y a partir de ahí nada se confirma solo: lo hace el <code>COMMIT</code>, o lo deshace el <code>ROLLBACK</code>.</p>
+<p>En el segundo fichero se ve por qué importa. El primer <code>UPDATE</code> funciona y cambia la fecha del 20 de septiembre por la de hoy. El segundo falla, porque <em>Paula</em> ya tiene sus dos ejemplares en casa y un tercero viola el <code>CHECK</code>. El <code>ROLLBACK</code> deshace también el primero, y la devolución de Pau sigue siendo del 20 de septiembre. Sin el <code>SET AUTOCOMMIT OFF</code>, el primer <code>UPDATE</code> se habría confirmado en cuanto terminó, y el <code>ROLLBACK</code> ya no tendría nada que deshacer.</p>
+<p>La prueba del primer fichero mira el resultado <strong>desde otra conexión</strong>, que solo ve los cambios confirmados. Es la forma de comprobar el <code>COMMIT</code>: sin él, la conexión que hizo los cambios los ve, y cualquier otra, no.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Con este script, el segundo bibliotecario repondría un segundo ejemplar de <em>Eva Luna</em> que no ha vuelto. Lo evita que el primer <code>UPDATE</code> solo cambie préstamos <strong>sin devolver</strong>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1"></a><span class="kw">UPDATE</span> prestamos <span class="kw">SET</span> fecha_devolucion <span class="op">=</span> <span class="dt">DATE</span> <span class="st">'2026-11-25'</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="dv">5</span> <span class="kw">AND</span> fecha_devolucion <span class="kw">IS</span> <span class="kw">NULL</span>;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>El segundo bibliotecario vería <code>(Update count: 0, …)</code>: no había nada que devolver. Ese cero es la señal, y en la consola la tiene que ver una persona, que en lugar de seguir con el segundo <code>UPDATE</code> debe hacer <code>ROLLBACK</code>. Desde Java la ve el programa, con lo que devuelve <code>executeUpdate</code>, y por eso el ejercicio 4.3.4 lo resuelve del todo.</p>
+<p><strong>Errores frecuentes.</strong> Olvidar el <code>SET AUTOCOMMIT OFF</code>, que hace que todo parezca funcionar en el primer fichero y que el segundo deje la fecha cambiada. Olvidar el <code>COMMIT</code>, que deja la devolución visible solo para la conexión que la hizo y la pierde al cerrarla. Usar los ids equivocados, por no haberlos buscado: el préstamo 5 es de Marta, pero el libro 5 es <em>Nada</em>. Y terminar el segundo fichero con <code>COMMIT</code> «porque el <code>UPDATE</code> que falló no ha hecho nada», que confirma el primero.</p>
+</section>
+</section>
+<section id="interacción-con-bases-de-datos-relacionales-desde-java-jdbc" class="level2">
+<h2 class="anchored" data-anchor-id="interacción-con-bases-de-datos-relacionales-desde-java-jdbc">4.3. Interacción con bases de datos relacionales desde Java (JDBC)</h2>
+<p>Los cuatro ejercicios de esta sección siguen la misma forma, la del tema: la consulta con <code>?</code>, la sentencia y el resultado en un <code>try</code> con recursos, la conexión recibida y no cerrada, y las <code>SQLException</code> dejadas salir. Lo que cambia de uno a otro es el detalle que se pasa por alto, y casi siempre está en la frontera entre Java y SQL: un <code>NULL</code> que se vuelve cero, un <code>id</code> que genera el gestor, una transacción que se queda abierta.</p>
+<section id="clase-consultasred-consultas-con-parámetros" class="level3">
+<h3 class="anchored" data-anchor-id="clase-consultasred-consultas-con-parámetros">4.3.1 Clase <code>ConsultasRed</code>: consultas con parámetros</h3>
+<p><strong>Qué se pedía.</strong> Las mediciones de un equipo por su nombre, y su latencia media, con parámetros y sin perder los <code>NULL</code> por el camino.</p>
+<p><strong>La solución.</strong> La lectura de cada fila de <code>medicionesDe</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb11-1"><a href="#cb11-1"></a><span class="cf">while</span> <span class="op">(</span>filas<span class="op">.</span><span class="fu">next</span><span class="op">())</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a>    mediciones<span class="op">.</span><span class="fu">add</span><span class="op">(</span><span class="kw">new</span> <span class="fu">Medicion</span><span class="op">(</span>filas<span class="op">.</span><span class="fu">getString</span><span class="op">(</span><span class="st">"nombre"</span><span class="op">),</span></span>
+<span id="cb11-3"><a href="#cb11-3"></a>            filas<span class="op">.</span><span class="fu">getObject</span><span class="op">(</span><span class="st">"instante"</span><span class="op">,</span> LocalDateTime<span class="op">.</span><span class="fu">class</span><span class="op">),</span></span>
+<span id="cb11-4"><a href="#cb11-4"></a>            filas<span class="op">.</span><span class="fu">getObject</span><span class="op">(</span><span class="st">"latencia_ms"</span><span class="op">,</span> <span class="bu">Integer</span><span class="op">.</span><span class="fu">class</span><span class="op">)));</span></span>
+<span id="cb11-5"><a href="#cb11-5"></a><span class="op">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Y el final de <code>latenciaMedia</code>, después de un <code>SELECT AVG(m.latencia_ms)</code> con el mismo <code>JOIN</code> y el mismo parámetro:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb12-1"><a href="#cb12-1"></a>fila<span class="op">.</span><span class="fu">next</span><span class="op">();</span></span>
+<span id="cb12-2"><a href="#cb12-2"></a><span class="bu">Double</span> media <span class="op">=</span> fila<span class="op">.</span><span class="fu">getObject</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="bu">Double</span><span class="op">.</span><span class="fu">class</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3"></a><span class="cf">return</span> media <span class="op">==</span> <span class="kw">null</span> <span class="op">?</span> OptionalDouble<span class="op">.</span><span class="fu">empty</span><span class="op">()</span> <span class="op">:</span> OptionalDouble<span class="op">.</span><span class="fu">of</span><span class="op">(</span>media<span class="op">);</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué así.</strong> El nombre del equipo entra por un <code>?</code> y <code>setString</code>, como en el <a href="../../es/contenido/tema4.html#nte-buscar-por-autor">ejemplo de los libros de un autor</a>. Nunca pegado al texto de la consulta, que abre la puerta a la <a href="../../es/contenido/tema4.html#cau-inyeccion-sql">inyección de SQL</a>: las pruebas pasan el nombre <code>x' OR '1'='1</code>, que pegado al texto devuelve las doce mediciones de la red.</p>
+<p>La latencia se lee con <code>getObject(…, Integer.class)</code> y no con <code>getInt</code>, porque <a href="../../es/contenido/tema4.html#cau-getint-null"><code>getInt</code> convierte un <code>NULL</code> en cero</a> sin avisar, y una medición perdida pasaría a ser la más rápida posible. El registro <code>Medicion</code> tiene la latencia como <code>Integer</code> justo para poder guardar ese <code>null</code>.</p>
+<p>En <code>latenciaMedia</code> hay un detalle que el tema no dice con todas las letras: una consulta con una función de agregado y sin <code>GROUP BY</code> devuelve <strong>siempre una fila</strong>, aunque no haya nada que agregar. Por eso no hace falta mirar lo que devuelve <code>next()</code>. Lo que puede faltar es el valor: para el switch, sin mediciones, el <code>AVG</code> es <code>NULL</code>, y <code>getObject</code> lo devuelve como <code>null</code>. Con <code>getDouble</code>, la media del switch sería 0, una media que no existe.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Sí sigue haciendo falta, por tres razones, y la seguridad es solo la primera. Que hoy el nombre venga de una lista no garantiza que mañana no venga de otro sitio: el método no sabe quién lo llama, y quien lo reutilice no va a leer esa condición. Aunque nadie quiera atacar nada, un nombre con comilla, como <code>D'Artagnan</code>, rompe la consulta pegada al texto. Y una consulta con parámetro se prepara una vez y sirve para cualquier nombre, mientras que cada texto distinto es una consulta nueva para el gestor. El parámetro no es una medida para los casos peligrosos: es la forma correcta de pasar un dato.</p>
+<p><strong>Errores frecuentes.</strong> Usar <code>getInt</code> para la latencia. Pegar el nombre al texto, con <code>+</code> o con <code>formatted</code>. Buscar por <code>equipo_id</code> en lugar de por nombre, que obliga a quien llama a saber los números. Comprobar <code>if (fila.next())</code> en <code>latenciaMedia</code> y devolver vacío cuando no hay fila, que nunca ocurre, olvidando el caso que sí ocurre, el <code>NULL</code>. Y cerrar la conexión dentro del método, que no es suya.</p>
+</section>
+<section id="clase-repositoriosocios-un-repositorio" class="level3">
+<h3 class="anchored" data-anchor-id="clase-repositoriosocios-un-repositorio">4.3.2 Clase <code>RepositorioSocios</code>: un repositorio</h3>
+<p><strong>Qué se pedía.</strong> Un repositorio de socios con tres métodos: insertar devolviendo el <code>id</code> generado, buscar por correo y listar todos en orden.</p>
+<p><strong>La solución.</strong> El método que tiene algo nuevo:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb13-1"><a href="#cb13-1"></a><span class="kw">public</span> <span class="dt">int</span> <span class="fu">insertar</span><span class="op">(</span><span class="bu">String</span> nombre<span class="op">,</span> <span class="bu">String</span> email<span class="op">)</span> <span class="kw">throws</span> <span class="bu">SQLException</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a>    <span class="bu">String</span> sql <span class="op">=</span> <span class="st">"INSERT INTO socios (nombre, email) VALUES (?, ?)"</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a>    <span class="cf">try</span> <span class="op">(</span><span class="bu">PreparedStatement</span> alta <span class="op">=</span> conexion<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>sql<span class="op">,</span> <span class="bu">Statement</span><span class="op">.</span><span class="fu">RETURN_GENERATED_KEYS</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a>        alta<span class="op">.</span><span class="fu">setString</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> nombre<span class="op">);</span></span>
+<span id="cb13-5"><a href="#cb13-5"></a>        alta<span class="op">.</span><span class="fu">setString</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> email<span class="op">);</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a>        alta<span class="op">.</span><span class="fu">executeUpdate</span><span class="op">();</span></span>
+<span id="cb13-7"><a href="#cb13-7"></a>        <span class="cf">try</span> <span class="op">(</span><span class="bu">ResultSet</span> claves <span class="op">=</span> alta<span class="op">.</span><span class="fu">getGeneratedKeys</span><span class="op">())</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>            claves<span class="op">.</span><span class="fu">next</span><span class="op">();</span></span>
+<span id="cb13-9"><a href="#cb13-9"></a>            <span class="cf">return</span> claves<span class="op">.</span><span class="fu">getInt</span><span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb13-10"><a href="#cb13-10"></a>        <span class="op">}</span></span>
+<span id="cb13-11"><a href="#cb13-11"></a>    <span class="op">}</span></span>
+<span id="cb13-12"><a href="#cb13-12"></a><span class="op">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Los otros dos siguen el <a href="../../es/contenido/tema4.html#nte-repositorio">repositorio de libros</a> del tema, con la conversión de una fila en un socio escrita una sola vez, en un método privado <code>aSocio</code>.</p>
+<p><strong>Por qué así.</strong> El <code>id</code> lo genera el gestor, y el programa no lo conoce hasta después del <code>INSERT</code>. Con <code>Statement.RETURN_GENERATED_KEYS</code>, el driver lo deja disponible en <code>getGeneratedKeys</code>, un <code>ResultSet</code> de una fila. Sin esa constante, el resultado llega vacío.</p>
+<p>El método no captura la <code>SQLException</code> de un correo repetido. El repositorio no sabe qué hacer con ella —¿avisar al usuario?, ¿proponer otro correo?— y quien llama sí, así que la deja pasar. El orden alfabético de <code>todos</code> lo pone la consulta, con <code>ORDER BY nombre</code>: ordenar en Java obligaría a traer todos los socios primero, y el gestor puede usar un índice.</p>
+<p>Y el repositorio recibe la conexión por el constructor en lugar de abrirla: quien lo crea decide a qué base de datos se conecta, y las pruebas le dan una en memoria. Es la inversión de dependencias del Tema 1, con una conexión en el papel del colaborador.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Lo garantiza la base de datos, con la restricción <code>UNIQUE</code> del correo. El <code>Optional</code> del método solo es correcto porque esa restricción existe: el repositorio confía en ella sin comprobarla. Si alguien la quitara, el método no fallaría: devolvería el primer socio que le diera el gestor, que sin <code>ORDER BY</code> puede ser cualquiera, y nadie se enteraría. Si se quiere que lo detecte, basta con preguntar por una segunda fila después de leer la primera, y lanzar una excepción si la hay. Pero la defensa de verdad es la restricción: las reglas que viven solo en la cabeza de quien escribió el código son las primeras que se rompen.</p>
+<p><strong>Errores frecuentes.</strong> Olvidar <code>RETURN_GENERATED_KEYS</code>. Calcular el <code>id</code> con un <code>SELECT MAX(id) + 1</code> antes de insertar, que es comprobar y después actuar: dos altas a la vez reciben el mismo número. Capturar la <code>SQLException</code> y devolver <code>-1</code>, que convierte un error en un número que parece un <code>id</code>. Y ordenar la lista en Java en lugar de en la consulta.</p>
+</section>
+<section id="clase-registromediciones-un-lote" class="level3">
+<h3 class="anchored" data-anchor-id="clase-registromediciones-un-lote">4.3.3 Clase <code>RegistroMediciones</code>: un lote</h3>
+<p><strong>Qué se pedía.</strong> Insertar una serie de mediciones, una por minuto, en un solo lote, con las latencias <code>null</code> como <code>NULL</code>.</p>
+<p><strong>La solución.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb14-1"><a href="#cb14-1"></a><span class="cf">try</span> <span class="op">(</span><span class="bu">PreparedStatement</span> alta <span class="op">=</span> conexion<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>sql<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> latencias<span class="op">.</span><span class="fu">size</span><span class="op">();</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb14-3"><a href="#cb14-3"></a>        alta<span class="op">.</span><span class="fu">setInt</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> equipoId<span class="op">);</span></span>
+<span id="cb14-4"><a href="#cb14-4"></a>        alta<span class="op">.</span><span class="fu">setObject</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> inicio<span class="op">.</span><span class="fu">plusMinutes</span><span class="op">(</span>i<span class="op">));</span></span>
+<span id="cb14-5"><a href="#cb14-5"></a>        <span class="bu">Integer</span> latencia <span class="op">=</span> latencias<span class="op">.</span><span class="fu">get</span><span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb14-6"><a href="#cb14-6"></a>        <span class="cf">if</span> <span class="op">(</span>latencia <span class="op">==</span> <span class="kw">null</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-7"><a href="#cb14-7"></a>            alta<span class="op">.</span><span class="fu">setNull</span><span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="bu">Types</span><span class="op">.</span><span class="fu">INTEGER</span><span class="op">);</span></span>
+<span id="cb14-8"><a href="#cb14-8"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb14-9"><a href="#cb14-9"></a>            alta<span class="op">.</span><span class="fu">setInt</span><span class="op">(</span><span class="dv">3</span><span class="op">,</span> latencia<span class="op">);</span></span>
+<span id="cb14-10"><a href="#cb14-10"></a>        <span class="op">}</span></span>
+<span id="cb14-11"><a href="#cb14-11"></a>        alta<span class="op">.</span><span class="fu">addBatch</span><span class="op">();</span></span>
+<span id="cb14-12"><a href="#cb14-12"></a>    <span class="op">}</span></span>
+<span id="cb14-13"><a href="#cb14-13"></a>    <span class="cf">return</span> alta<span class="op">.</span><span class="fu">executeBatch</span><span class="op">().</span><span class="fu">length</span><span class="op">;</span></span>
+<span id="cb14-14"><a href="#cb14-14"></a><span class="op">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Antes, si la lista está vacía, el método devuelve 0 sin preparar nada.</p>
+<p><strong>Por qué así.</strong> Una sola sentencia preparada sirve para todas las filas: lo que cambia de una a otra son los valores de los parámetros. Cada <code>addBatch</code> guarda una fila en la sentencia, y el <code>executeBatch</code> final las envía todas en un solo viaje, como en <a href="../../es/contenido/tema4.html#nte-registrar">una hora de mediciones, en un lote</a>. El array que devuelve tiene un elemento por fila del lote, y su longitud es el número de filas.</p>
+<p>La latencia <code>null</code> no se puede pasar a <code>setInt</code>: el <code>Integer</code> se desempaquetaría y lanzaría <code>NullPointerException</code>. El <code>NULL</code> de SQL se pone con <code>setNull</code> y su tipo, que es la dirección contraria del <code>getObject</code> del ejercicio 4.3.1.</p>
+<p>Las pruebas comprueban el lote con una conexión espía, que cuenta las llamadas: una sentencia preparada, un <code>addBatch</code> por medición, un <code>executeBatch</code> y ningún <code>executeUpdate</code>. Es la única forma de distinguirlo de un bucle de <code>executeUpdate</code>, que inserta exactamente las mismas filas.</p>
+<p><strong>La pregunta de «Para pensar».</strong> Depende del gestor, y eso ya es la mitad de la respuesta. Con H2 y la conexión en modo autocommit, el lote se ejecuta entero: la fila de −1 falla, las otras cuatro quedan insertadas y confirmadas, y <code>executeBatch</code> lanza una <code>BatchUpdateException</code> cuyo <code>getUpdateCounts</code> dice cuál falló. El estándar JDBC deja que cada driver decida si sigue con las filas que quedan o se detiene en la que falla. En cualquier caso, la serie queda a medias.</p>
+<p>Para que entren todas o ninguna, el lote va dentro de una transacción, como el <a href="../../es/contenido/tema4.html#nte-prestar">préstamo del tema</a>: <code>setAutoCommit(false)</code>, <code>executeBatch</code>, <code>commit</code>, y <code>rollback</code> si salta la excepción. Así el lote, además de rápido, es atómico. Con H2, en ese caso no queda ninguna de las cinco.</p>
+<p><strong>Errores frecuentes.</strong> Un <code>executeUpdate</code> por fila, que funciona y no es un lote. Preparar la sentencia dentro del bucle, una por fila. Llamar a <code>setInt(3, latencia)</code> con un <code>null</code>. Calcular los instantes sumando minutos a una variable que se modifica, y olvidar que la primera medición va en <code>inicio</code>, no un minuto después. Y ejecutar el lote con la lista vacía, que no inserta nada pero hace un viaje inútil.</p>
+</section>
+<section id="clase-devoluciones-una-transacción-desde-java" class="level3">
+<h3 class="anchored" data-anchor-id="clase-devoluciones-una-transacción-desde-java">4.3.4 Clase <code>Devoluciones</code>: una transacción desde Java</h3>
+<p><strong>Qué se pedía.</strong> La devolución de 4.2.4 resuelta del todo: las dos cosas o ninguna, sin devolver dos veces el mismo préstamo, y la conexión devuelta como se recibió.</p>
+<p><strong>La solución.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode numberSource java number-lines code-with-copy"><code class="sourceCode java"><span id="cb15-1"><a href="#cb15-1"></a>conexion<span class="op">.</span><span class="fu">setAutoCommit</span><span class="op">(</span><span class="kw">false</span><span class="op">);</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a><span class="cf">try</span> <span class="op">(</span><span class="bu">PreparedStatement</span> anotacion <span class="op">=</span> conexion<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>anotar<span class="op">);</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a>     <span class="bu">PreparedStatement</span> reposicion <span class="op">=</span> conexion<span class="op">.</span><span class="fu">prepareStatement</span><span class="op">(</span>reponer<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4"></a>    anotacion<span class="op">.</span><span class="fu">setObject</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> fecha<span class="op">);</span></span>
+<span id="cb15-5"><a href="#cb15-5"></a>    anotacion<span class="op">.</span><span class="fu">setInt</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> prestamoId<span class="op">);</span></span>
+<span id="cb15-6"><a href="#cb15-6"></a>    <span class="cf">if</span> <span class="op">(</span>anotacion<span class="op">.</span><span class="fu">executeUpdate</span><span class="op">()</span> <span class="op">!=</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-7"><a href="#cb15-7"></a>        conexion<span class="op">.</span><span class="fu">rollback</span><span class="op">();</span></span>
+<span id="cb15-8"><a href="#cb15-8"></a>        <span class="cf">throw</span> <span class="kw">new</span> <span class="bu">IllegalStateException</span><span class="op">(</span><span class="st">"No hay ningún préstamo "</span> <span class="op">+</span> prestamoId <span class="op">+</span> <span class="st">" sin devolver"</span><span class="op">);</span></span>
+<span id="cb15-9"><a href="#cb15-9"></a>    <span class="op">}</span></span>
+<span id="cb15-10"><a href="#cb15-10"></a>    reposicion<span class="op">.</span><span class="fu">setInt</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> prestamoId<span class="op">);</span></span>
+<span id="cb15-11"><a href="#cb15-11"></a>    reposicion<span class="op">.</span><span class="fu">executeUpdate</span><span class="op">();</span></span>
+<span id="cb15-12"><a href="#cb15-12"></a>    conexion<span class="op">.</span><span class="fu">commit</span><span class="op">();</span></span>
+<span id="cb15-13"><a href="#cb15-13"></a><span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="bu">SQLException</span> e<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-14"><a href="#cb15-14"></a>    conexion<span class="op">.</span><span class="fu">rollback</span><span class="op">();</span></span>
+<span id="cb15-15"><a href="#cb15-15"></a>    <span class="cf">throw</span> e<span class="op">;</span></span>
+<span id="cb15-16"><a href="#cb15-16"></a><span class="op">}</span> <span class="cf">finally</span> <span class="op">{</span></span>
+<span id="cb15-17"><a href="#cb15-17"></a>    conexion<span class="op">.</span><span class="fu">setAutoCommit</span><span class="op">(</span><span class="kw">true</span><span class="op">);</span></span>
+<span id="cb15-18"><a href="#cb15-18"></a><span class="op">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Las dos sentencias son las de 4.2.4 con dos cambios: el primer <code>UPDATE</code> lleva <code>AND fecha_devolucion IS NULL</code>, y el segundo busca el libro con una subconsulta, <code>WHERE id = (SELECT libro_id FROM prestamos WHERE id = ?)</code>.</p>
+<p><strong>Por qué así.</strong> Es la forma de toda transacción desde Java, la del <a href="../../es/contenido/tema4.html#nte-prestar">préstamo del tema</a>, con una novedad: el resultado de <code>executeUpdate</code>. Como el primer <code>UPDATE</code> solo cambia préstamos sin devolver, un cero quiere decir que no había nada que devolver, porque el préstamo no existe o ya estaba devuelto. En ese caso no ha cambiado nada, pero la transacción está abierta, y el <code>rollback</code> la cierra antes de lanzar la excepción.</p>
+<p>El <code>catch</code> deshace el primer cambio si falla el segundo. Las pruebas lo provocan descuadrando a propósito los ejemplares de <em>Ficciones</em>, para que reponer uno viole el <code>CHECK</code>. Y el <code>finally</code> devuelve la conexión al modo autocommit <strong>siempre</strong>, también después de la <code>IllegalStateException</code>, que no pasa por el <code>catch</code>. El orden entre los dos importa por una regla de JDBC poco conocida: <code>setAutoCommit(true)</code> confirma lo que esté pendiente. Sin el <code>rollback</code> del <code>catch</code>, el <code>finally</code> confirmaría la mitad de una devolución.</p>
+<div id="imp-sol-comprobar-dentro" class="callout callout-style-default callout-important no-icon callout-titled" title="La comprobación, dentro de la sentencia que actúa">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Concepto Clave&nbsp;1: La comprobación, dentro de la sentencia que actúa
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Una sentencia <code>UPDATE … WHERE id = ? AND fecha_devolucion IS NULL</code>, seguido de mirar cuántas filas ha cambiado, es la forma de <strong>comprobar y actuar en una sola operación</strong> contra una base de datos. Sirve para cualquier cambio que solo tenga sentido en un estado: devolver un préstamo sin devolver, cancelar una reserva activa, aceptar una solicitud pendiente.</p>
+<p>La alternativa, un <code>SELECT</code> que comprueba y después un <code>UPDATE</code> que actúa, es el <a href="../../es/contenido/tema3.html#cau-comprobar-y-actuar">error de comprobar y después actuar</a> del Tema 3, con dos bibliotecarios en lugar de dos hilos.</p>
+</div>
+</div>
+<p><strong>La pregunta de «Para pensar».</strong> Un <code>SELECT</code> seguido de un <code>UPDATE</code> es comprobar y después actuar. Si dos bibliotecarios devuelven el mismo préstamo a la vez, los dos <code>SELECT</code> pueden ver el préstamo sin devolver antes de que ninguno de los dos <code>UPDATE</code> ocurra, y los dos seguirían adelante: dos ejemplares repuestos por un solo libro. Con la condición dentro del <code>UPDATE</code>, comprobar y actuar son una sola operación, y es el gestor quien se ocupa de que dos transacciones no la ejecuten a la vez sobre la misma fila. La segunda encuentra el préstamo ya devuelto, cambia cero filas, y el método lo sabe. Es la misma idea que el <code>putIfAbsent</code> de <code>ConcurrentHashMap</code>, que comprueba e inserta de una vez.</p>
+<p><strong>Errores frecuentes.</strong> Olvidar el <code>rollback</code> del <code>catch</code>, que el <code>finally</code> convierte en un <code>commit</code>. Olvidar el <code>rollback</code> antes de la <code>IllegalStateException</code>, que deja la transacción abierta. Poner <code>setAutoCommit(true)</code> al final del <code>try</code> en lugar de en el <code>finally</code>, que no se ejecuta si algo falla. No mirar lo que devuelve <code>executeUpdate</code>, que repone un ejemplar por cada vez que se devuelve el mismo préstamo. Y capturar la <code>SQLException</code> sin volver a lanzarla, que hace creer a quien llama que la devolución se hizo.</p>
+</section>
+</section>
+<section id="qué-llevarte-de-este-tema" class="level2">
+<h2 class="anchored" data-anchor-id="qué-llevarte-de-este-tema">Qué llevarte de este tema</h2>
+<p>Si de las diez soluciones hubiera que quedarse con cinco frases:</p>
+<ol type="1">
+<li><strong>Cada dato es un hecho de algo, y va en la tabla de ese algo.</strong> Las horas son de la pareja de técnico e incidencia; la nota, de la matrícula; el profesor, de la asignatura. Preguntarlo columna a columna es normalizar sin saber que se está normalizando <span class="citation" data-cites="codd1970">(<a href="#ref-codd1970" role="doc-biblioref">Codd 1970</a>)</span> (4.1.1, 4.1.2).</li>
+<li><strong>Las reglas van en la base de datos.</strong> Un <code>CHECK</code>, un <code>UNIQUE</code> o una clave ajena valen para todos los programas, presentes y futuros, y son lo que hace correcto el código que confía en ellas (4.2.1, 4.3.2).</li>
+<li><strong>Un <code>NULL</code> no es cero ni vacío: es «no se sabe».</strong> Por eso no se compara con <code>=</code>, no lo cuenta <code>COUNT(columna)</code>, se lee con <code>getObject</code> y se escribe con <code>setNull</code>. Tratarlo como un valor más da resultados que parecen razonables y están mal (4.2.2, 4.2.3, 4.3.1, 4.3.3).</li>
+<li><strong>Después de un <code>LEFT JOIN</code>, las filas sin pareja existen.</strong> Hay que contarlas con una columna de la derecha que no admita <code>NULL</code>, y buscarlas con <code>IS NULL</code> (4.2.3).</li>
+<li><strong>Una transacción son dos o más cambios que van juntos</strong>, y desde Java tiene siempre la misma forma: autocommit desactivado, <code>commit</code>, <code>rollback</code> en el <code>catch</code>, autocommit restaurado en el <code>finally</code>. Y la comprobación que decide si hay que cambiar algo va <strong>dentro</strong> de la sentencia que lo cambia <span class="citation" data-cites="haerder1983">(<a href="#ref-haerder1983" role="doc-biblioref">Haerder y Reuter 1983</a>)</span> (4.2.4, 4.3.4).</li>
+</ol>
+<p>Y una observación sobre el conjunto: casi todos los errores de estos ejercicios funcionan. Una consulta con <code>COUNT(*)</code> da un número, un <code>getInt</code> da una latencia, un bucle de <code>executeUpdate</code> inserta las filas, una devolución sin <code>rollback</code> devuelve el libro. Por eso las pruebas de la plantilla no se limitan a mirar el resultado, sino que buscan los casos en los que la forma equivocada se nota: un autor sin libros, una medición perdida, una conexión espía, un libro descuadrado a propósito. Escribir esas pruebas es tan parte del oficio como escribir la consulta.</p>
+</section>
+<section id="referencias" class="level2">
+<h2 class="anchored" data-anchor-id="referencias">Referencias</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-codd1970" class="csl-entry" role="listitem">
+Codd, Edgar F. 1970. <span>«A Relational Model of Data for Large Shared Data Banks»</span>. <em>Communications of the ACM</em> 13 (6): 377-87. <a href="https://doi.org/10.1145/362384.362685">https://doi.org/10.1145/362384.362685</a>.
+</div>
+<div id="ref-haerder1983" class="csl-entry" role="listitem">
+Haerder, Theo, y Andreas Reuter. 1983. <span>«Principles of Transaction-Oriented Database Recovery»</span>. <em>ACM Computing Surveys</em> 15 (4): 287-317. <a href="https://doi.org/10.1145/289.291">https://doi.org/10.1145/289.291</a>.
+</div>
+</div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
