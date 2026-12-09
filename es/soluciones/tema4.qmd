@@ -1,7 +1,707 @@
 ---
-title: "Soluciones — Tema 4: Bases de Datos: SQL, JDBC y NoSQL"
+title: "Soluciones — Tema 4: Bases de Datos"
 lang: es
 sidebar: barra-es
+bibliography: ../contenido/tema4.bib
 ---
 
-*Contenido pendiente.*
+## Cómo leer estas soluciones
+
+Esta página recorre los 10 ejercicios del Tema 4 y explica, para cada uno, **qué se pedía, cómo se
+resuelve y por qué esa solución y no otra**. En este tema la última parte tiene una dificultad
+propia: una consulta SQL mal pensada casi nunca da un error, sino **un resultado**, y a menudo uno
+que parece razonable. Un `COUNT(*)` donde iba un `COUNT(l.id)` no falla: cuenta un libro que no
+existe. Por eso cada solución dice qué alternativas dan un resultado distinto y por qué, y no solo
+cuál da el bueno.
+
+El código completo, con sus pruebas en verde, está en el repositorio de soluciones de la
+organización. Aquí encontrarás los fragmentos que importan, no el proyecto entero.
+
+::: {.callout-tip appearance="simple"}
+Leer una solución antes de haberla intentado produce una sensación de comprensión que no se sostiene
+delante de un folio en blanco. Si aún no has resuelto un ejercicio, resuélvelo primero, aunque sea
+mal; después, lee. La diferencia entre las dos formas de usar esta página es enorme y no se nota
+hasta el examen.
+:::
+
+Cada solución tiene la misma estructura: qué se pedía, el código, por qué así, la respuesta a la
+pregunta de **«Para pensar»** —que no está en el tema y hay que decidirla— y los **errores
+frecuentes**. Estos últimos no son inventados: son los que aparecen año tras año en este tipo de
+ejercicios, y las pruebas de la plantilla están hechas para detectarlos.
+
+## 4.1. Fundamentos de bases de datos y modelado de datos
+
+Los dos ejercicios de esta sección son de diseño, y se resuelven antes de escribir una línea: con el
+enunciado en una mano y las [reglas de
+paso](../contenido/tema4.qmd#del-enunciado-a-las-tablas-el-modelo-entidad-relación) en la otra. El
+SQL que sale después es casi mecánico. Lo que se evalúa es la pregunta que hay detrás de cada
+columna: **¿de qué es un hecho este dato?**
+
+### 4.1.1 Fichero `4.1.1-soporte.sql`: del enunciado a las tablas
+
+**Qué se pedía.** Las tablas de un servicio de soporte, a partir de un enunciado con técnicos,
+equipos e incidencias, y una relación N:M entre técnicos e incidencias que tiene un dato propio, las
+horas dedicadas.
+
+**La solución.** Las dos tablas que concentran las decisiones:
+
+```sql
+-- Relación 1:N entre equipos e incidencias: la clave ajena va en el lado N.
+CREATE TABLE incidencias (
+    id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    equipo_id    INTEGER      NOT NULL REFERENCES equipos (id),
+    apertura     DATE         NOT NULL,
+    descripcion  VARCHAR(500) NOT NULL,
+    cierre       DATE,                      -- NULL mientras la incidencia está abierta
+    CHECK (cierre IS NULL OR cierre >= apertura)
+);
+
+-- Relación N:M entre técnicos e incidencias: una tabla intermedia, con las horas.
+CREATE TABLE asignaciones (
+    id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tecnico_id     INTEGER       NOT NULL REFERENCES tecnicos (id),
+    incidencia_id  INTEGER       NOT NULL REFERENCES incidencias (id),
+    horas          DECIMAL(5, 1) NOT NULL CHECK (horas > 0)
+);
+```
+
+Las otras dos, `tecnicos` y `equipos`, son las entidades sin claves ajenas, con sus datos como
+columnas y el `UNIQUE` en el nombre del equipo.
+
+**Por qué así.** Las tres reglas de paso se aplican sin excepción. Cada entidad es una tabla. La
+relación entre equipos e incidencias es 1:N —un equipo tiene muchas incidencias, cada incidencia
+afecta a un equipo—, así que la clave ajena `equipo_id` va en `incidencias`, el lado N. Y la
+relación entre técnicos e incidencias es N:M, que es lo que dice «en una incidencia pueden trabajar
+varios técnicos, y un técnico trabaja en muchas»: lleva su tabla intermedia, `asignaciones`, con una
+clave ajena hacia cada lado.
+
+La decisión que se evalúa es dónde van las horas. No son un dato del técnico, que trabaja en muchas
+incidencias, ni de la incidencia, en la que trabajan varios técnicos: son un dato de **la pareja**.
+Por eso van en la tabla intermedia, y por eso la tabla intermedia es una entidad de pleno derecho y
+no solo dos números. Es exactamente lo que pasa con el préstamo de la biblioteca, que es la relación
+entre socios y libros con sus propias fechas.
+
+El orden de creación no es opcional: `incidencias` apunta a `equipos`, y `asignaciones` apunta a
+`tecnicos` y a `incidencias`, así que esas tres se crean antes. Y la extensión es texto, no número:
+no se suma ni se ordena, y una extensión que empiece por cero lo perdería.
+
+**La pregunta de «Para pensar».** Con un solo técnico por incidencia, la relación pasaría a ser 1:N,
+y por la segunda regla de paso sería una clave ajena `tecnico_id` en `incidencias`. La tabla
+`asignaciones` sobraría, y las horas pasarían a ser un dato de la incidencia, porque ya solo hay un
+técnico que las dedique. El cambio de diseño lo decide una sola palabra del enunciado, «varios», y
+por eso conviene leerlo buscando las cardinalidades antes de dibujar nada.
+
+**Errores frecuentes.** Poner `tecnico_id` en `incidencias`, que limita cada incidencia a un técnico
+sin que el enunciado lo diga. Poner las horas en `tecnicos`, que da un único total de horas por
+técnico y pierde a qué incidencia corresponden. Guardar los técnicos de una incidencia en una
+columna de texto, `'Lluís, Marta'`, que es el [error de guardar una lista en una
+columna](../contenido/tema4.qmd#cau-lista-en-columna). Y crear las tablas en un orden en el que una
+clave ajena apunta a una tabla que todavía no existe.
+
+### 4.1.2 Ficheros `4.1.2-matriculas.sql` y `4.1.2-plano.sql`: cada dato en un solo sitio
+
+**Qué se pedía.** Normalizar una tabla de matrículas con todo junto, guardar en las tablas nuevas
+los mismos datos, y escribir una consulta que reconstruya la tabla de partida.
+
+**La solución.** Las tres tablas, cada una con sus hechos:
+
+```sql
+CREATE TABLE alumnos (
+    id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nombre  VARCHAR(100) NOT NULL,
+    email   VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE asignaturas (
+    id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo    VARCHAR(10)  NOT NULL UNIQUE,
+    nombre    VARCHAR(100) NOT NULL,
+    profesor  VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE matriculas (
+    id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    alumno_id      INTEGER NOT NULL REFERENCES alumnos (id),
+    asignatura_id  INTEGER NOT NULL REFERENCES asignaturas (id),
+    nota           DECIMAL(3, 1) CHECK (nota BETWEEN 0 AND 10)
+);
+```
+
+Los datos, una sola vez cada uno: tres alumnos, dos asignaturas y cuatro matrículas que solo guardan
+quién, qué y la nota:
+
+```sql
+INSERT INTO matriculas (alumno_id, asignatura_id, nota) VALUES
+    (1, 1, 8.5),
+    (1, 2, 6.0),
+    (2, 1, 5.5),
+    (3, 2, 7.0);
+```
+
+Y la vuelta atrás, que sigue las dos claves ajenas:
+
+```sql
+SELECT a.nombre AS alumno, a.email, s.nombre AS asignatura, s.codigo, s.profesor, m.nota
+FROM matriculas m
+JOIN alumnos a ON a.id = m.alumno_id
+JOIN asignaturas s ON s.id = m.asignatura_id
+ORDER BY a.nombre, s.codigo;
+```
+
+**Por qué así.** La pregunta para cada columna es de qué es un hecho, que es la forma práctica de la
+[tercera forma normal](../contenido/tema4.qmd#tip-normalizar). El correo es un hecho del alumno: Ana
+tiene el mismo correo en todas sus matrículas. El profesor es un hecho de la asignatura: la da quien
+la da, sea cual sea el alumno. Y la nota es un hecho de la matrícula: no es de Ana ni de
+Programación Avanzada, sino de Ana en Programación Avanzada. Cada uno va en la tabla de la cosa a la
+que pertenece, y la matrícula, que es la relación N:M entre alumnos y asignaturas, queda con los dos
+números que la enlazan y su nota.
+
+Las pruebas comprueban que las tres anomalías de 4.1.4 han desaparecido. Cambiar el correo de Ana es
+cambiar **una** fila, y las dos matrículas lo ven. Borrar la única matrícula de Joan no hace olvidar
+que Redes de Ordenadores existe ni quién la da. Y un alumno nuevo se puede dar de alta antes de
+matricularse. La consulta del final es la otra mitad de la comprobación: si devuelve la tabla de
+partida tal cual, normalizar no ha perdido ningún dato.
+
+El código de la asignatura es texto, por la misma razón que la extensión del ejercicio anterior: es
+un código, no una cantidad.
+
+**La pregunta de «Para pensar».** Guardar el nombre de la asignatura también en `matriculas` sería
+una desnormalización consciente, la misma que hace el tema con la [columna
+`disponibles`](../contenido/tema4.qmd#cada-dato-en-un-solo-sitio): un dato derivado que se guarda
+porque se lee mucho más de lo que se cambia. A cambio, el nombre estaría escrito una vez por
+matrícula, y renombrar una asignatura obligaría a cambiarlo en todas, en la misma transacción, o la
+base de datos acabaría diciendo dos cosas a la vez. Solo merece la pena si una medición muestra que
+el `JOIN` es un problema de verdad, y con unos miles de matrículas no lo es: el gestor sigue la
+clave ajena por un índice. Sin esa medición, cada dato en un solo sitio.
+
+**Errores frecuentes.** Dejar el correo en `matriculas` «para no tener que hacer el `JOIN`», que es
+mantener la anomalía de actualización con otro nombre. Poner el profesor en `matriculas`, como si
+cada alumno tuviera el suyo. Insertar Ana dos veces en `alumnos`, una por matrícula, que deja dos
+alumnas con el mismo correo y rompe el `UNIQUE`. Y, en la consulta, ordenar por el `id` de la
+matrícula en lugar de por alumno y código, que da las filas en otro orden.
+
+## 4.2. Lenguaje SQL
+
+En esta sección la dificultad no es escribir SQL que funcione, sino escribir SQL que diga
+**exactamente** lo que se quiere. Cada ejercicio tiene una trampa, y las cuatro son las mismas del
+tema: los extremos del `BETWEEN`, el orden en que se evalúa una consulta, el `NULL` y el modo
+autocommit.
+
+### 4.2.1 Fichero `4.2.1-puertos.sql`: restricciones
+
+**Qué se pedía.** La tabla de puertos de los switches, con una restricción por cada regla del
+enunciado, y sus tres primeras filas.
+
+**La solución.**
+
+```sql
+CREATE TABLE puertos (
+    id              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    equipo_id       INTEGER NOT NULL REFERENCES equipos (id),
+    numero          INTEGER NOT NULL CHECK (numero BETWEEN 1 AND 48),
+    velocidad_mbps  INTEGER NOT NULL CHECK (velocidad_mbps IN (10, 100, 1000, 10000)),
+    descripcion     VARCHAR(100),
+    UNIQUE (equipo_id, numero)
+);
+
+INSERT INTO puertos (equipo_id, numero, velocidad_mbps, descripcion) VALUES
+    (2, 1, 1000, 'enlace con router-central'),
+    (2, 2, 100, NULL),
+    (2, 24, 1000, 'ap-biblioteca');
+```
+
+**Por qué así.** Cada regla del enunciado es una restricción, y cada
+[restricción](../contenido/tema4.qmd#definir-las-tablas-create-table) tiene su sitio. Las de una
+sola columna, `NOT NULL`, `CHECK` y `REFERENCES`, se escriben junto a ella. La lista de velocidades
+válidas es un `CHECK` con `IN`, que se lee mejor que cuatro igualdades unidas con `OR`. La
+descripción es opcional, y por eso es la única sin `NOT NULL`; el `VARCHAR(100)` ya impide que pase
+de cien caracteres.
+
+La única restricción nueva es la de dos columnas. Un `UNIQUE` sobre `numero` diría que no hay dos
+puertos con el mismo número **en toda la red**, y el router no podría tener su puerto 1 porque ya lo
+tiene el switch. Lo que no se puede repetir es la **pareja** de equipo y número, y una restricción
+sobre varias columnas se escribe aparte, al final, como el `CHECK` de varias columnas de la tabla de
+libros.
+
+Y un detalle en los datos: la descripción que falta se escribe `NULL`, no `''`. Un texto vacío es un
+dato, «la descripción es nada»; `NULL` es la ausencia de dato, «no hay descripción».
+
+**La pregunta de «Para pensar».** La restricción no se quita aunque Java compruebe lo mismo. La
+comprobación del programa sirve para dar un mensaje claro antes de intentar el `INSERT`, pero la de
+la tabla vale para **todos** los programas que escriban en ella, también los que se escriban dentro
+de diez años y la consola de un administrador con prisa.
+
+El switch de 52 puertos señala otra cosa: «de 1 a 48» no es una regla de los puertos, sino del
+modelo de switch. Con un `CHECK` fijo, el día que llega uno de 52 hay que cambiar la tabla. El
+diseño correcto guarda en `equipos` cuántos puertos tiene cada uno, y comprueba que el número no lo
+pase. Pero esa comprobación ya mira otra tabla, y un `CHECK` no puede hacerlo: tendría que hacerla
+el programa, dentro de una transacción. En `puertos` se quedaría el `CHECK` que no cambia: que el
+número sea al menos 1.
+
+**Errores frecuentes.** El `UNIQUE` sobre `numero` solo. Escribir `UNIQUE` dos veces, una junto a
+`equipo_id` y otra junto a `numero`, que son dos restricciones independientes y prohíben aún más.
+Olvidar el `NOT NULL` de la velocidad, que deja pasar un puerto sin velocidad porque un `CHECK` con
+`NULL` no es falso, sino desconocido, y el gestor solo rechaza lo falso. Y escribir la descripción
+que falta como `''`.
+
+### 4.2.2 Ficheros `4.2.2a.sql` a `4.2.2d.sql`: consultas y agregados
+
+**Qué se pedía.** Cuatro consultas de una sola tabla: un filtro con dos condiciones, una suma sobre
+una resta, un filtro sobre grupos y un recuento de `NULL`.
+
+**La solución.** Las cuatro, una detrás de otra:
+
+```sql
+-- a) Dos condiciones sobre las filas, unidas con AND.
+SELECT titulo, anio FROM libros
+WHERE anio BETWEEN 1940 AND 1999 AND disponibles > 0
+ORDER BY anio;
+
+-- b) Dentro de SUM, una cuenta fila a fila.
+SELECT SUM(ejemplares - disponibles) AS prestados FROM libros;
+
+-- c) La condición es sobre MAX: después de agrupar.
+SELECT equipo_id, MAX(latencia_ms) AS maxima
+FROM mediciones
+GROUP BY equipo_id
+HAVING MAX(latencia_ms) > 20
+ORDER BY equipo_id;
+
+-- d) COUNT(*) cuenta filas; COUNT(latencia_ms), latencias que no son NULL.
+SELECT COUNT(*) AS medidas, COUNT(*) - COUNT(latencia_ms) AS perdidas FROM mediciones;
+```
+
+**Por qué así.** Cada consulta ejercita una pieza. En la a), `BETWEEN` incluye los dos extremos, y
+las pruebas lo comprueban moviendo dos libros a 1940 y a 1999. En la b), la resta se calcula para
+cada fila antes de sumar, y así el total sale de los datos que hay en ese momento: las pruebas
+cambian los ejemplares de un libro y esperan otro resultado.
+
+La c) es la que más se equivoca. La condición «la latencia máxima pasa de 20» es sobre el resultado
+de `MAX`, que solo existe **después** de agrupar, y por eso va en el `HAVING`. En el `WHERE` daría
+un error, porque el `WHERE` se evalúa antes que el `GROUP BY`, como explica el [orden de evaluación
+de una consulta](../contenido/tema4.qmd#tip-orden-logico). Un `WHERE latencia_ms > 20`, que sí
+funciona, da aquí las mismas filas, pero por casualidad: filtra mediciones, no equipos. En cuanto la
+consulta pida algo más que el máximo, por ejemplo cuántas mediciones tiene cada equipo, contará solo
+las de más de 20.
+
+En la d), sin `GROUP BY`, toda la tabla es un solo grupo y sale una sola fila. La diferencia entre
+las dos formas de `COUNT` son las mediciones sin respuesta.
+
+**La pregunta de «Para pensar».** Con las perdidas guardadas como 0, la d) diría que no se ha
+perdido ninguna, porque un 0 no es `NULL` y `COUNT(latencia_ms)` lo cuenta. Y las medias mentirían:
+la del punto de acceso pasaría de 28 ms, la media de 25 y 31, a 14 ms, la de 25, 0, 31 y 0. El
+equipo que peor funciona parecería el más rápido. Un `NULL` significa «no hay dato», y las funciones
+de agregado lo tratan así; un 0 es un dato, y el más favorable posible para una latencia. No dejar
+celdas vacías no es un objetivo: guardar lo que se sabe, y nada más, sí lo es.
+
+**Errores frecuentes.** Escribir el intervalo de la a) con `>` y `<`, que deja fuera los extremos.
+Calcular la b) contando los préstamos sin devolver, que da 4 con estos datos pero responde a otra
+pregunta y se descuadra en cuanto lo hacen los datos. Escribir en la c) `WHERE MAX(latencia_ms) >
+20`, que no compila. Y escribir en la d) `COUNT(latencia_ms IS NULL)`, que cuenta todas las filas:
+la expresión vale verdadero o falso, nunca `NULL`.
+
+### 4.2.3 Ficheros `4.2.3a.sql` a `4.2.3d.sql`: combinar tablas
+
+**Qué se pedía.** Cuatro consultas que juntan tablas: un `JOIN` de tres tablas, dos `LEFT JOIN` que
+cuentan y uno que busca lo que no tiene pareja.
+
+**La solución.** La a) es el ejemplo de los préstamos sin devolver del tema, con la condición al
+revés. Las otras tres llevan `LEFT JOIN`:
+
+```sql
+-- b) Todos los autores, con cuántos libros tiene cada uno.
+SELECT a.nombre, COUNT(l.id) AS libros
+FROM autores a
+LEFT JOIN libros l ON l.autor_id = a.id
+GROUP BY a.id, a.nombre
+ORDER BY libros DESC, a.nombre;
+
+-- c) Los socios sin ningún préstamo.
+SELECT s.nombre
+FROM socios s
+LEFT JOIN prestamos p ON p.socio_id = s.id
+WHERE p.id IS NULL
+ORDER BY s.nombre;
+
+-- d) Todos los equipos, con sus mediciones perdidas.
+SELECT e.nombre, COUNT(m.id) - COUNT(m.latencia_ms) AS perdidas
+FROM equipos e
+LEFT JOIN mediciones m ON m.equipo_id = e.id
+GROUP BY e.id, e.nombre
+ORDER BY perdidas DESC, e.nombre;
+```
+
+**Por qué así.** El [`JOIN`](../contenido/tema4.qmd#combinar-tablas-join) normal solo devuelve las
+parejas que encajan, y un autor sin libros, un socio sin préstamos o un equipo sin mediciones
+**desaparecen**. Las tres consultas que dicen «todos» necesitan un `LEFT JOIN`, que conserva todas
+las filas de la izquierda y rellena con `NULL` lo que no encuentra.
+
+Ese relleno tiene consecuencias al contar. Para Almudena Grandes, el `LEFT JOIN` produce una fila
+con todas las columnas del libro a `NULL`. Un `COUNT(*)` la contaría y diría que tiene **un** libro;
+`COUNT(l.id)` solo cuenta los libros que existen. Lo mismo pasa en la d): con `COUNT(*)`, el switch
+tendría una medición, la fila de relleno, y además perdida. Y se agrupa por `a.id` además de por el
+nombre: con dos autoras llamadas Rosa Montero, agrupar solo por el nombre las juntaría en una con
+dos libros. Las pruebas añaden esa segunda autora para comprobarlo.
+
+En la c), lo que no tiene pareja es justo lo que se busca: los socios que, tras el `LEFT JOIN`, se
+quedan con el préstamo a `NULL`. Se pregunta por `p.id`, que nunca es `NULL` en un préstamo que
+existe.
+
+**La pregunta de «Para pensar».** La versión con subconsulta, `WHERE id NOT IN (SELECT socio_id FROM
+prestamos)`, devuelve a Joan Pons con los datos del tema. Pero si la lista tuviera un `NULL`, no
+devolvería **nadie**. La condición `4 NOT IN (1, 2, NULL)` equivale a `4 <> 1 AND 4 <> 2 AND 4 <>
+NULL`, y cualquier comparación con `NULL` no es ni verdadera ni falsa, sino desconocida: el `AND`
+entero queda desconocido, y el `WHERE` descarta la fila. Es la misma razón por la que [`= NULL` no
+encuentra nada](../contenido/tema4.qmd#cau-comparar-null). Aquí no puede pasar, porque `socio_id` es
+`NOT NULL`, pero basta con que una columna lo admita para que una consulta con `NOT IN` deje de
+funcionar sin avisar. El `LEFT JOIN` con `IS NULL` no tiene ese problema.
+
+::: {#cau-sol-count-asterisco .callout-caution title="Contar con asterisco después de un `LEFT JOIN`"}
+Es el error de esta sección, y el más difícil de ver, porque la consulta funciona y casi todas las
+filas salen bien. Solo se equivocan las filas que no tenían pareja, que son justo las que el `LEFT
+JOIN` estaba para mostrar: Almudena Grandes con un libro, el switch con una medición.
+
+La regla: después de un `LEFT JOIN`, se cuenta **una columna de la tabla de la derecha que no admita
+`NULL`**, normalmente su `id`. Así, la fila de relleno cuenta cero.
+:::
+
+**Errores frecuentes.** Usar `COUNT(*)` en la b) o en la d). Un `JOIN` normal en la b), que hace
+desaparecer a Almudena Grandes, o en la d), que hace desaparecer al switch. Agrupar solo por el
+nombre. Preguntar en la c) por `WHERE p.socio_id = NULL`, que no encuentra nada. Y escribir en la c)
+el `LEFT JOIN` al revés, `FROM prestamos p LEFT JOIN socios s`, que conserva todos los préstamos, no
+todos los socios.
+
+### 4.2.4 Ficheros `4.2.4-devolver.sql` y `4.2.4-deshacer.sql`: una transacción
+
+**Qué se pedía.** Una devolución en una transacción que se confirma, y un intento de devolución que
+falla a la mitad y tiene que dejarlo todo como estaba.
+
+**La solución.** Las dos tienen la misma forma, y cambia el final:
+
+```sql
+-- 4.2.4-devolver.sql: Marta Vidal devuelve Eva Luna (préstamo 5, libro 4).
+SET AUTOCOMMIT OFF;
+UPDATE prestamos SET fecha_devolucion = DATE '2026-11-25' WHERE id = 5;
+UPDATE libros SET disponibles = disponibles + 1 WHERE id = 4;
+COMMIT;
+```
+
+```sql
+-- 4.2.4-deshacer.sql: otra vez la devolución de Paula (préstamo 4, libro 3).
+SET AUTOCOMMIT OFF;
+UPDATE prestamos SET fecha_devolucion = DATE '2026-11-25' WHERE id = 4;   -- funciona
+UPDATE libros SET disponibles = disponibles + 1 WHERE id = 3;             -- falla: CHECK
+ROLLBACK;
+```
+
+**Por qué así.** Por defecto, la consola trabaja en modo autocommit: cada sentencia es una
+[transacción](../contenido/tema4.qmd#imp-transaccion) por sí sola y se confirma al terminar. Para
+que dos sentencias vayan juntas hay que desactivarlo, y a partir de ahí nada se confirma solo: lo
+hace el `COMMIT`, o lo deshace el `ROLLBACK`.
+
+En el segundo fichero se ve por qué importa. El primer `UPDATE` funciona y cambia la fecha del 20 de
+septiembre por la de hoy. El segundo falla, porque *Paula* ya tiene sus dos ejemplares en casa y un
+tercero viola el `CHECK`. El `ROLLBACK` deshace también el primero, y la devolución de Pau sigue
+siendo del 20 de septiembre. Sin el `SET AUTOCOMMIT OFF`, el primer `UPDATE` se habría confirmado en
+cuanto terminó, y el `ROLLBACK` ya no tendría nada que deshacer.
+
+La prueba del primer fichero mira el resultado **desde otra conexión**, que solo ve los cambios
+confirmados. Es la forma de comprobar el `COMMIT`: sin él, la conexión que hizo los cambios los ve,
+y cualquier otra, no.
+
+**La pregunta de «Para pensar».** Con este script, el segundo bibliotecario repondría un segundo
+ejemplar de *Eva Luna* que no ha vuelto. Lo evita que el primer `UPDATE` solo cambie préstamos **sin
+devolver**:
+
+```sql
+UPDATE prestamos SET fecha_devolucion = DATE '2026-11-25'
+WHERE id = 5 AND fecha_devolucion IS NULL;
+```
+
+El segundo bibliotecario vería `(Update count: 0, …)`: no había nada que devolver. Ese cero es la
+señal, y en la consola la tiene que ver una persona, que en lugar de seguir con el segundo `UPDATE`
+debe hacer `ROLLBACK`. Desde Java la ve el programa, con lo que devuelve `executeUpdate`, y por eso
+el ejercicio 4.3.4 lo resuelve del todo.
+
+**Errores frecuentes.** Olvidar el `SET AUTOCOMMIT OFF`, que hace que todo parezca funcionar en el
+primer fichero y que el segundo deje la fecha cambiada. Olvidar el `COMMIT`, que deja la devolución
+visible solo para la conexión que la hizo y la pierde al cerrarla. Usar los ids equivocados, por no
+haberlos buscado: el préstamo 5 es de Marta, pero el libro 5 es *Nada*. Y terminar el segundo
+fichero con `COMMIT` «porque el `UPDATE` que falló no ha hecho nada», que confirma el primero.
+
+## 4.3. Interacción con bases de datos relacionales desde Java (JDBC)
+
+Los cuatro ejercicios de esta sección siguen la misma forma, la del tema: la consulta con `?`, la
+sentencia y el resultado en un `try` con recursos, la conexión recibida y no cerrada, y las
+`SQLException` dejadas salir. Lo que cambia de uno a otro es el detalle que se pasa por alto, y casi
+siempre está en la frontera entre Java y SQL: un `NULL` que se vuelve cero, un `id` que genera el
+gestor, una transacción que se queda abierta.
+
+### 4.3.1 Clase `ConsultasRed`: consultas con parámetros
+
+**Qué se pedía.** Las mediciones de un equipo por su nombre, y su latencia media, con parámetros y
+sin perder los `NULL` por el camino.
+
+**La solución.** La lectura de cada fila de `medicionesDe`:
+
+```java
+while (filas.next()) {
+    mediciones.add(new Medicion(filas.getString("nombre"),
+            filas.getObject("instante", LocalDateTime.class),
+            filas.getObject("latencia_ms", Integer.class)));
+}
+```
+
+Y el final de `latenciaMedia`, después de un `SELECT AVG(m.latencia_ms)` con el mismo `JOIN` y el
+mismo parámetro:
+
+```java
+fila.next();
+Double media = fila.getObject(1, Double.class);
+return media == null ? OptionalDouble.empty() : OptionalDouble.of(media);
+```
+
+**Por qué así.** El nombre del equipo entra por un `?` y `setString`, como en el [ejemplo de los
+libros de un autor](../contenido/tema4.qmd#nte-buscar-por-autor). Nunca pegado al texto de la
+consulta, que abre la puerta a la [inyección de SQL](../contenido/tema4.qmd#cau-inyeccion-sql): las
+pruebas pasan el nombre `x' OR '1'='1`, que pegado al texto devuelve las doce mediciones de la red.
+
+La latencia se lee con `getObject(…, Integer.class)` y no con `getInt`, porque [`getInt` convierte
+un `NULL` en cero](../contenido/tema4.qmd#cau-getint-null) sin avisar, y una medición perdida
+pasaría a ser la más rápida posible. El registro `Medicion` tiene la latencia como `Integer` justo
+para poder guardar ese `null`.
+
+En `latenciaMedia` hay un detalle que el tema no dice con todas las letras: una consulta con una
+función de agregado y sin `GROUP BY` devuelve **siempre una fila**, aunque no haya nada que agregar.
+Por eso no hace falta mirar lo que devuelve `next()`. Lo que puede faltar es el valor: para el
+switch, sin mediciones, el `AVG` es `NULL`, y `getObject` lo devuelve como `null`. Con `getDouble`,
+la media del switch sería 0, una media que no existe.
+
+**La pregunta de «Para pensar».** Sí sigue haciendo falta, por tres razones, y la seguridad es solo
+la primera. Que hoy el nombre venga de una lista no garantiza que mañana no venga de otro sitio: el
+método no sabe quién lo llama, y quien lo reutilice no va a leer esa condición. Aunque nadie quiera
+atacar nada, un nombre con comilla, como `D'Artagnan`, rompe la consulta pegada al texto. Y una
+consulta con parámetro se prepara una vez y sirve para cualquier nombre, mientras que cada texto
+distinto es una consulta nueva para el gestor. El parámetro no es una medida para los casos
+peligrosos: es la forma correcta de pasar un dato.
+
+**Errores frecuentes.** Usar `getInt` para la latencia. Pegar el nombre al texto, con `+` o con
+`formatted`. Buscar por `equipo_id` en lugar de por nombre, que obliga a quien llama a saber los
+números. Comprobar `if (fila.next())` en `latenciaMedia` y devolver vacío cuando no hay fila, que
+nunca ocurre, olvidando el caso que sí ocurre, el `NULL`. Y cerrar la conexión dentro del método,
+que no es suya.
+
+### 4.3.2 Clase `RepositorioSocios`: un repositorio
+
+**Qué se pedía.** Un repositorio de socios con tres métodos: insertar devolviendo el `id` generado,
+buscar por correo y listar todos en orden.
+
+**La solución.** El método que tiene algo nuevo:
+
+```java
+public int insertar(String nombre, String email) throws SQLException {
+    String sql = "INSERT INTO socios (nombre, email) VALUES (?, ?)";
+    try (PreparedStatement alta = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        alta.setString(1, nombre);
+        alta.setString(2, email);
+        alta.executeUpdate();
+        try (ResultSet claves = alta.getGeneratedKeys()) {
+            claves.next();
+            return claves.getInt(1);
+        }
+    }
+}
+```
+
+Los otros dos siguen el [repositorio de libros](../contenido/tema4.qmd#nte-repositorio) del tema,
+con la conversión de una fila en un socio escrita una sola vez, en un método privado `aSocio`.
+
+**Por qué así.** El `id` lo genera el gestor, y el programa no lo conoce hasta después del `INSERT`.
+Con `Statement.RETURN_GENERATED_KEYS`, el driver lo deja disponible en `getGeneratedKeys`, un
+`ResultSet` de una fila. Sin esa constante, el resultado llega vacío.
+
+El método no captura la `SQLException` de un correo repetido. El repositorio no sabe qué hacer con
+ella —¿avisar al usuario?, ¿proponer otro correo?— y quien llama sí, así que la deja pasar. El orden
+alfabético de `todos` lo pone la consulta, con `ORDER BY nombre`: ordenar en Java obligaría a traer
+todos los socios primero, y el gestor puede usar un índice.
+
+Y el repositorio recibe la conexión por el constructor en lugar de abrirla: quien lo crea decide a
+qué base de datos se conecta, y las pruebas le dan una en memoria. Es la inversión de dependencias
+del Tema 1, con una conexión en el papel del colaborador.
+
+**La pregunta de «Para pensar».** Lo garantiza la base de datos, con la restricción `UNIQUE` del
+correo. El `Optional` del método solo es correcto porque esa restricción existe: el repositorio
+confía en ella sin comprobarla. Si alguien la quitara, el método no fallaría: devolvería el primer
+socio que le diera el gestor, que sin `ORDER BY` puede ser cualquiera, y nadie se enteraría. Si se
+quiere que lo detecte, basta con preguntar por una segunda fila después de leer la primera, y lanzar
+una excepción si la hay. Pero la defensa de verdad es la restricción: las reglas que viven solo en
+la cabeza de quien escribió el código son las primeras que se rompen.
+
+**Errores frecuentes.** Olvidar `RETURN_GENERATED_KEYS`. Calcular el `id` con un `SELECT MAX(id) +
+1` antes de insertar, que es comprobar y después actuar: dos altas a la vez reciben el mismo número.
+Capturar la `SQLException` y devolver `-1`, que convierte un error en un número que parece un `id`.
+Y ordenar la lista en Java en lugar de en la consulta.
+
+### 4.3.3 Clase `RegistroMediciones`: un lote
+
+**Qué se pedía.** Insertar una serie de mediciones, una por minuto, en un solo lote, con las
+latencias `null` como `NULL`.
+
+**La solución.**
+
+```java
+try (PreparedStatement alta = conexion.prepareStatement(sql)) {
+    for (int i = 0; i < latencias.size(); i++) {
+        alta.setInt(1, equipoId);
+        alta.setObject(2, inicio.plusMinutes(i));
+        Integer latencia = latencias.get(i);
+        if (latencia == null) {
+            alta.setNull(3, Types.INTEGER);
+        } else {
+            alta.setInt(3, latencia);
+        }
+        alta.addBatch();
+    }
+    return alta.executeBatch().length;
+}
+```
+
+Antes, si la lista está vacía, el método devuelve 0 sin preparar nada.
+
+**Por qué así.** Una sola sentencia preparada sirve para todas las filas: lo que cambia de una a
+otra son los valores de los parámetros. Cada `addBatch` guarda una fila en la sentencia, y el
+`executeBatch` final las envía todas en un solo viaje, como en [una hora de mediciones, en un
+lote](../contenido/tema4.qmd#nte-registrar). El array que devuelve tiene un elemento por fila del
+lote, y su longitud es el número de filas.
+
+La latencia `null` no se puede pasar a `setInt`: el `Integer` se desempaquetaría y lanzaría
+`NullPointerException`. El `NULL` de SQL se pone con `setNull` y su tipo, que es la dirección
+contraria del `getObject` del ejercicio 4.3.1.
+
+Las pruebas comprueban el lote con una conexión espía, que cuenta las llamadas: una sentencia
+preparada, un `addBatch` por medición, un `executeBatch` y ningún `executeUpdate`. Es la única forma
+de distinguirlo de un bucle de `executeUpdate`, que inserta exactamente las mismas filas.
+
+**La pregunta de «Para pensar».** Depende del gestor, y eso ya es la mitad de la respuesta. Con H2 y
+la conexión en modo autocommit, el lote se ejecuta entero: la fila de −1 falla, las otras cuatro
+quedan insertadas y confirmadas, y `executeBatch` lanza una `BatchUpdateException` cuyo
+`getUpdateCounts` dice cuál falló. El estándar JDBC deja que cada driver decida si sigue con las
+filas que quedan o se detiene en la que falla. En cualquier caso, la serie queda a medias.
+
+Para que entren todas o ninguna, el lote va dentro de una transacción, como el [préstamo del
+tema](../contenido/tema4.qmd#nte-prestar): `setAutoCommit(false)`, `executeBatch`, `commit`, y
+`rollback` si salta la excepción. Así el lote, además de rápido, es atómico. Con H2, en ese caso no
+queda ninguna de las cinco.
+
+**Errores frecuentes.** Un `executeUpdate` por fila, que funciona y no es un lote. Preparar la
+sentencia dentro del bucle, una por fila. Llamar a `setInt(3, latencia)` con un `null`. Calcular los
+instantes sumando minutos a una variable que se modifica, y olvidar que la primera medición va en
+`inicio`, no un minuto después. Y ejecutar el lote con la lista vacía, que no inserta nada pero hace
+un viaje inútil.
+
+### 4.3.4 Clase `Devoluciones`: una transacción desde Java
+
+**Qué se pedía.** La devolución de 4.2.4 resuelta del todo: las dos cosas o ninguna, sin devolver
+dos veces el mismo préstamo, y la conexión devuelta como se recibió.
+
+**La solución.**
+
+```java
+conexion.setAutoCommit(false);
+try (PreparedStatement anotacion = conexion.prepareStatement(anotar);
+     PreparedStatement reposicion = conexion.prepareStatement(reponer)) {
+    anotacion.setObject(1, fecha);
+    anotacion.setInt(2, prestamoId);
+    if (anotacion.executeUpdate() != 1) {
+        conexion.rollback();
+        throw new IllegalStateException("No hay ningún préstamo " + prestamoId + " sin devolver");
+    }
+    reposicion.setInt(1, prestamoId);
+    reposicion.executeUpdate();
+    conexion.commit();
+} catch (SQLException e) {
+    conexion.rollback();
+    throw e;
+} finally {
+    conexion.setAutoCommit(true);
+}
+```
+
+Las dos sentencias son las de 4.2.4 con dos cambios: el primer `UPDATE` lleva `AND fecha_devolucion
+IS NULL`, y el segundo busca el libro con una subconsulta, `WHERE id = (SELECT libro_id FROM
+prestamos WHERE id = ?)`.
+
+**Por qué así.** Es la forma de toda transacción desde Java, la del [préstamo del
+tema](../contenido/tema4.qmd#nte-prestar), con una novedad: el resultado de `executeUpdate`. Como el
+primer `UPDATE` solo cambia préstamos sin devolver, un cero quiere decir que no había nada que
+devolver, porque el préstamo no existe o ya estaba devuelto. En ese caso no ha cambiado nada, pero
+la transacción está abierta, y el `rollback` la cierra antes de lanzar la excepción.
+
+El `catch` deshace el primer cambio si falla el segundo. Las pruebas lo provocan descuadrando a
+propósito los ejemplares de *Ficciones*, para que reponer uno viole el `CHECK`. Y el `finally`
+devuelve la conexión al modo autocommit **siempre**, también después de la `IllegalStateException`,
+que no pasa por el `catch`. El orden entre los dos importa por una regla de JDBC poco conocida:
+`setAutoCommit(true)` confirma lo que esté pendiente. Sin el `rollback` del `catch`, el `finally`
+confirmaría la mitad de una devolución.
+
+::: {#imp-sol-comprobar-dentro .callout-important title="La comprobación, dentro de la sentencia que actúa"}
+Una sentencia `UPDATE … WHERE id = ? AND fecha_devolucion IS NULL`, seguido de mirar cuántas filas
+ha cambiado, es la forma de **comprobar y actuar en una sola operación** contra una base de datos.
+Sirve para cualquier cambio que solo tenga sentido en un estado: devolver un préstamo sin devolver,
+cancelar una reserva activa, aceptar una solicitud pendiente.
+
+La alternativa, un `SELECT` que comprueba y después un `UPDATE` que actúa, es el [error de comprobar
+y después actuar](../contenido/tema3.qmd#cau-comprobar-y-actuar) del Tema 3, con dos bibliotecarios
+en lugar de dos hilos.
+:::
+
+**La pregunta de «Para pensar».** Un `SELECT` seguido de un `UPDATE` es comprobar y después actuar.
+Si dos bibliotecarios devuelven el mismo préstamo a la vez, los dos `SELECT` pueden ver el préstamo
+sin devolver antes de que ninguno de los dos `UPDATE` ocurra, y los dos seguirían adelante: dos
+ejemplares repuestos por un solo libro. Con la condición dentro del `UPDATE`, comprobar y actuar son
+una sola operación, y es el gestor quien se ocupa de que dos transacciones no la ejecuten a la vez
+sobre la misma fila. La segunda encuentra el préstamo ya devuelto, cambia cero filas, y el método lo
+sabe. Es la misma idea que el `putIfAbsent` de `ConcurrentHashMap`, que comprueba e inserta de una
+vez.
+
+**Errores frecuentes.** Olvidar el `rollback` del `catch`, que el `finally` convierte en un
+`commit`. Olvidar el `rollback` antes de la `IllegalStateException`, que deja la transacción
+abierta. Poner `setAutoCommit(true)` al final del `try` en lugar de en el `finally`, que no se
+ejecuta si algo falla. No mirar lo que devuelve `executeUpdate`, que repone un ejemplar por cada vez
+que se devuelve el mismo préstamo. Y capturar la `SQLException` sin volver a lanzarla, que hace
+creer a quien llama que la devolución se hizo.
+
+## Qué llevarte de este tema
+
+Si de las diez soluciones hubiera que quedarse con cinco frases:
+
+1. **Cada dato es un hecho de algo, y va en la tabla de ese algo.** Las horas son de la pareja de
+   técnico e incidencia; la nota, de la matrícula; el profesor, de la asignatura. Preguntarlo
+   columna a columna es normalizar sin saber que se está normalizando [@codd1970] (4.1.1, 4.1.2).
+2. **Las reglas van en la base de datos.** Un `CHECK`, un `UNIQUE` o una clave ajena valen para
+   todos los programas, presentes y futuros, y son lo que hace correcto el código que confía en
+   ellas (4.2.1, 4.3.2).
+3. **Un `NULL` no es cero ni vacío: es «no se sabe».** Por eso no se compara con `=`, no lo cuenta
+   `COUNT(columna)`, se lee con `getObject` y se escribe con `setNull`. Tratarlo como un valor más
+   da resultados que parecen razonables y están mal (4.2.2, 4.2.3, 4.3.1, 4.3.3).
+4. **Después de un `LEFT JOIN`, las filas sin pareja existen.** Hay que contarlas con una columna de
+   la derecha que no admita `NULL`, y buscarlas con `IS NULL` (4.2.3).
+5. **Una transacción son dos o más cambios que van juntos**, y desde Java tiene siempre la misma
+   forma: autocommit desactivado, `commit`, `rollback` en el `catch`, autocommit restaurado en el
+   `finally`. Y la comprobación que decide si hay que cambiar algo va **dentro** de la sentencia que
+   lo cambia [@haerder1983] (4.2.4, 4.3.4).
+
+Y una observación sobre el conjunto: casi todos los errores de estos ejercicios funcionan. Una
+consulta con `COUNT(*)` da un número, un `getInt` da una latencia, un bucle de `executeUpdate`
+inserta las filas, una devolución sin `rollback` devuelve el libro. Por eso las pruebas de la
+plantilla no se limitan a mirar el resultado, sino que buscan los casos en los que la forma
+equivocada se nota: un autor sin libros, una medición perdida, una conexión espía, un libro
+descuadrado a propósito. Escribir esas pruebas es tan parte del oficio como escribir la consulta.
+
+## Referencias
+
+::: {#refs}
+:::
+
+
+
